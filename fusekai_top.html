@@ -456,6 +456,8 @@ body.typing .lib-dock, body.kb .lib-dock { bottom: var(--kb, 0px); padding-botto
 .rsv-vols button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .rsv-other { display: none; width: 100%; margin-top: 6px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; font-size: 16px; }
 .rsv-other.on { display: block; }
+.rsv-vols button[data-v="グッズ"] { border-style: dashed; }
+.rsv-vols button[data-v="グッズ"].on { border-style: solid; }
 .rsv-add { display: block; width: 100%; margin-top: 10px; padding: 10px 0; border-radius: 12px; border: 2px dashed var(--pink); background: #fff; color: var(--pink); font-size: 13.5px; font-weight: 900; }
 .rsv-send { display: block; width: 100%; margin-top: 12px; padding: 13px 0; border-radius: 14px; font-weight: 900; font-size: 15px; color: #fff; background: var(--pink); border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
 .rsv-send:disabled { opacity: .6; }
@@ -1270,7 +1272,10 @@ const RSV_URL = 'https://script.google.com/macros/s/AKfycbwEOjupYBaRIrU9FGF_wFTS
 const RSV_READY = !!(RSV_URL || window.__rsvStub);
 const RSV_ICON = '<svg class="rsv-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10C14 5.5 8.5 2.5 6.5 5.8 4.8 8.6 9.5 10 16 10zM16 10c2-4.500 7.500-7.500 9.500-4.200C27.200 8.600 22.500 10 16 10z" fill="#b03ad8" stroke="#1a0a30" stroke-width="2" stroke-linejoin="round"/><rect x="5" y="15" width="22" height="14" rx="3" fill="#ff4f9e" stroke="#1a0a30" stroke-width="2.200"/><rect x="3" y="10" width="26" height="6" rx="2" fill="#ffc4de" stroke="#1a0a30" stroke-width="2.200"/><rect x="13.500" y="11.100" width="5" height="16.800" fill="#b03ad8"/></svg>';
 const RSV_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-const RSV_VOLS = ['全巻', '上巻', '下巻', '1巻', '2巻', '3巻', 'その他'];
+const RSV_VOLS = ['全巻', '上巻', '下巻', '1巻', '2巻', '3巻', 'その他', 'グッズ'];
+// グッズは巻と一緒に選べない。予約には「グッズ：カレンダー2027」の形で残る（2026-11-15）
+const RSV_GOODS = 'グッズ：';
+const rsvIsGoods = x => String(x.vol).startsWith(RSV_GOODS);
 const RSV_ERR = 'うまく送れませんでした。時間をおいてもう一度お試しください';
 const rsvStore = {
   get() { try { return localStorage.getItem('rsv_token') || ''; } catch (e) { return ''; } },
@@ -1304,11 +1309,15 @@ function rsvShowStatus(r) {
   $('none').classList.toggle('has-st', !!has);
   st.classList.toggle('on', !!has);
   const allTaken = !!r && r.same.some(x => x.vol === '全巻' || x.vol === '上・下巻');
+  const goods = !!r && r.same.some(rsvIsGoods), books_ = !!r && r.same.some(x => !rsvIsGoods(x));
+  const sameMsg = allTaken ? '全巻が準備中なので、送ると被ってしまいます。'
+    : goods && !books_ ? '漫画ではなくグッズの予約です。同じグッズだと被ってしまいます。'
+    : goods ? '同じ巻・同じグッズだと被ってしまいます。' : '同じ巻だと被ってしまいます。';
   $('none-gift').textContent = has && r.same.length ? '予約に進む' : 'プレゼントを予約する';
   if (!has) { st.innerHTML = ''; return; }
   st.classList.toggle('near', !r.same.length);
   st.innerHTML = r.same.length
-    ? `${RSV_ICON}<b>お嬢がプレゼント準備中</b><strong>${r.same.map(x => esc(rsvLabel(x))).join('<br>')}</strong>${allTaken ? '全巻が準備中なので、送ると被ってしまいます。' : '同じ巻だと被ってしまいます。'}`
+    ? `${RSV_ICON}<b>お嬢がプレゼント準備中</b><strong>${r.same.map(x => esc(rsvLabel(x))).join('<br>')}</strong>${sameMsg}`
     : `${RSV_ICON}<b>近い名前の作品を、お嬢がプレゼント準備中</b><strong>${r.near.map(x => esc(rsvLabel(x))).join('<br>')}</strong>続編を巻数で書いている場合もあるので、同じ本かもしれません。`;
 }
 let rsvSearchTimer = 0;
@@ -1346,7 +1355,7 @@ function rsvFindTitles(n) {
 function rsvAddRow(title) {
   const row = document.createElement('div');
   row.className = 'rsv-row';
-  row.innerHTML = `<input class="rsv-input" type="text" enterkeyhint="done" maxlength="100" placeholder="作品名" autocomplete="off" autocorrect="off" autocapitalize="off"><button type="button" class="rsv-del" aria-label="この作品を消す">×</button><div class="rsv-cands"></div><p class="rsv-status"></p><div class="rsv-hint"></div><div class="rsv-vols">${RSV_VOLS.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div><input class="rsv-other" type="text" maxlength="12" placeholder="例：4〜6巻／グッズは「1つ」など">`;
+  row.innerHTML = `<input class="rsv-input" type="text" enterkeyhint="done" maxlength="100" placeholder="作品名" autocomplete="off" autocorrect="off" autocapitalize="off"><button type="button" class="rsv-del" aria-label="この作品を消す">×</button><div class="rsv-cands"></div><p class="rsv-status"></p><div class="rsv-hint"></div><div class="rsv-vols">${RSV_VOLS.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div><input class="rsv-other" type="text" maxlength="12" placeholder="例：4〜6巻"><input class="rsv-other rsv-goods" type="text" maxlength="20" placeholder="何のグッズ？（例：カレンダー2027）">`;
   const input = row.querySelector('.rsv-input'), cands = row.querySelector('.rsv-cands');
   let timer = 0;
   input.addEventListener('input', () => {
@@ -1370,17 +1379,19 @@ function rsvAddRow(title) {
     if (!b) return;
     input.value = b.dataset.title;
     row.querySelectorAll('.rsv-vols button.on').forEach(x => x.classList.remove('on'));
-    row.querySelector('.rsv-other').classList.remove('on');
+    row.querySelectorAll('.rsv-other').forEach(x => x.classList.remove('on'));
     rsvCheckRow(row);
     rsvSequelHint(row);
   });
   row.querySelector('.rsv-vols').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    const all = b.dataset.v === '全巻';
-    if (!b.classList.contains('on')) row.querySelectorAll('.rsv-vols button').forEach(x => { if (all || x.dataset.v === '全巻') x.classList.remove('on'); });
+    const solo = v => v === '全巻' || v === 'グッズ';
+    const all = solo(b.dataset.v);
+    if (!b.classList.contains('on')) row.querySelectorAll('.rsv-vols button').forEach(x => { if (all || solo(x.dataset.v)) x.classList.remove('on'); });
     b.classList.toggle('on');
-    row.querySelector('.rsv-other').classList.toggle('on', !!row.querySelector('.rsv-vols [data-v="その他"].on'));
+    rsvSyncOther(row);
+    if (b.dataset.v === 'グッズ' && b.classList.contains('on')) row.querySelector('.rsv-goods').focus();
     rsvSequelHint(row);
   });
   row.querySelector('.rsv-del').addEventListener('click', () => { row.remove(); rsvUpdateRows(); });
@@ -1388,6 +1399,10 @@ function rsvAddRow(title) {
   if (title) { input.value = title; rsvCheckRow(row); }
   rsvUpdateRows();
   return row;
+}
+function rsvSyncOther(row) {
+  row.querySelector('.rsv-other:not(.rsv-goods)').classList.toggle('on', !!row.querySelector('.rsv-vols [data-v="その他"].on'));
+  row.querySelector('.rsv-goods').classList.toggle('on', !!row.querySelector('.rsv-vols [data-v="グッズ"].on'));
 }
 function rsvShowCands(row) {
   const input = row.querySelector('.rsv-input'), cands = row.querySelector('.rsv-cands');
@@ -1402,9 +1417,10 @@ function rsvShowCands(row) {
 function rsvSequelHint(row) {
   const hint = row.querySelector('.rsv-hint');
   const n = norm(row.querySelector('.rsv-input').value);
-  const later = [...row.querySelectorAll('.rsv-vols button.on')].some(b => !['全巻', '上巻', '1巻'].includes(b.dataset.v));
+  const later = [...row.querySelectorAll('.rsv-vols button.on')].some(b => !['全巻', '上巻', '1巻', 'グッズ'].includes(b.dataset.v));
   const shelved = books.some(b => b.vol && norm(b.title) === n);
-  const self = (later || shelved) && n.length >= 2 && (rsvTitles || []).find(t => t.nt === n);
+  const goodsOn = !!row.querySelector('.rsv-vols [data-v="グッズ"].on');
+  const self = !goodsOn && (later || shelved) && n.length >= 2 && (rsvTitles || []).find(t => t.nt === n);
   const list = self ? rsvTitles.filter(t => t.author === self.author && t.nt !== n && t.nt.startsWith(n)).slice(0, 3) : [];
   hint.innerHTML = list.length ? '<p>別の作品として出ている続編があります。こちらですか？</p>' + list.map(t => `<button type="button" data-title="${esc(t.title)}">${esc(t.title)}</button>`).join('') : '';
 }
@@ -1429,8 +1445,9 @@ function rsvRowVol(row) {
   const on = [...row.querySelectorAll('.rsv-vols button.on')].map(b => b.dataset.v);
   if (!on.length) return '';
   if (on[0] === '全巻') return '全巻';
+  if (on.includes('グッズ')) { const g = row.querySelector('.rsv-goods').value.trim(); return g ? RSV_GOODS + g : ''; }
   const parts = on.filter(v => v !== 'その他').map(v => v.replace('巻', ''));
-  const raw = row.querySelector('.rsv-other').value.trim();
+  const raw = row.querySelector('.rsv-other:not(.rsv-goods)').value.trim();
   // 「4〜6」のような巻の書き方なら「巻」をつける。「1つ」「カレンダー」などグッズの書き方はそのまま送る
   const isVol = /^[0-9０-９上中下〜~・,、\- ]+巻?$/.test(raw);
   const other = isVol ? raw.replace(/巻$/, '') : raw;
@@ -1459,7 +1476,8 @@ async function rsvSend() {
   const rows = [...$('rsv-rows').children].filter(r => r.querySelector('.rsv-input').value.trim());
   if (!rows.length) { say('作品名を入れてください'); return; }
   const items = rows.map(r => ({ title: r.querySelector('.rsv-input').value.trim(), vol: rsvRowVol(r) }));
-  if (items.some(x => !x.vol)) { say('送る巻を選んでください'); return; }
+  const miss = rows.find(r => !rsvRowVol(r));
+  if (miss) { say(miss.querySelector('.rsv-vols [data-v="グッズ"].on') ? '何のグッズか書いてください' : '送る巻を選んでください'); return; }
   say('');
   const btn = $('rsv-send');
   btn.disabled = true; btn.textContent = '予約しています…';
@@ -1495,7 +1513,7 @@ function rsvRenderBox() {
   box.innerHTML = `<div class="g-top"><i class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i><div><b>プレゼント予定の確認</b></div></div><p class="rsv-private">${RSV_LOCK}このページは、あなたにしか見えていません</p>`
     + (rsvJustDone ? '<p class="rsv-ok">予約しました！</p>' : '')
     + undo
-    + rsvItems.map(x => `<div class="rsv-item"><div><b>${esc(x.title)}</b><small>${esc(x.vol)}／あと${x.left}日で自動で消えます</small></div><button type="button" data-cancel="${esc(x.id)}">取り消す</button></div>`).join('')
+    + rsvItems.map(x => `<div class="rsv-item"><div><b>${esc(x.title)}</b><small>${esc(x.vol)}／${x.left == null ? '期限なし' : `あと${x.left}日で自動で消えます`}</small></div><button type="button" data-cancel="${esc(x.id)}">取り消す</button></div>`).join('')
     + (rsvItems.length ? '<button type="button" class="rsv-add" id="rsv-more">＋ 作品を追加</button><div class="rsv-linknote"><b>別のアプリから開くと、この予定は出ないことがあります</b><ul><li>予約はそのまま残ります。ほかのお嬢には「準備中」と出ます</li><li>取り消さなくても、30日たつと自動で消えます</li></ul></div><button type="button" class="rsv-link" id="rsv-link">別のアプリでも見られるリンクをコピー</button>' : '');
 }
 function rsvChev() {
@@ -1531,7 +1549,8 @@ function rsvSaveDraft() {
   const list = [...$('rsv-rows').children].map(r => ({
     title: r.querySelector('.rsv-input').value,
     vols: [...r.querySelectorAll('.rsv-vols button.on')].map(b => b.dataset.v),
-    other: r.querySelector('.rsv-other').value,
+    other: r.querySelector('.rsv-other:not(.rsv-goods)').value,
+    goods: r.querySelector('.rsv-goods').value,
   })).filter(x => x.title.trim());
   if (list.length) draft.set('rsv', list); else draft.del('rsv');
 }
@@ -1545,9 +1564,9 @@ function rsvRestoreDraft() {
   list.forEach(x => {
     const row = rsvAddRow(x.title);
     x.vols.forEach(v => { const b = row.querySelector(`.rsv-vols [data-v="${v}"]`); if (b) b.classList.add('on'); });
-    const other = row.querySelector('.rsv-other');
-    other.value = x.other;
-    other.classList.toggle('on', x.vols.includes('その他'));
+    row.querySelector('.rsv-other:not(.rsv-goods)').value = x.other || '';
+    row.querySelector('.rsv-goods').value = x.goods || '';
+    rsvSyncOther(row);
   });
   return true;
 }

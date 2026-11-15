@@ -12,6 +12,7 @@ var SHEET_NAME = "予約";
 var HEADERS = ["予約番号", "予約日時", "作品名", "巻", "状態", "持ち主キー", "照合キー"];
 var STATE_ON = "予約中";
 var STATE_OFF = "取り消し";
+var STATE_KEEP = "予約中（無期限）"; // シートで手で書き換えた予約は期限切れにならない（2026-11-15 けんしの依頼。発送が先になるグッズなど）
 var EXPIRE_DAYS = 30;
 var MAX_TITLE = 100;
 var MAX_ITEMS = 10;        // 1回で予約できる作品数
@@ -134,7 +135,7 @@ function sheet_() {
   return sheet;
 }
 
-// 期限内で取り消されていない予約だけを返す（期限切れは消さずに無視する）
+// 期限内で取り消されていない予約だけを返す（期限切れは消さずに無視する）。無期限の予約はいつでも返す
 function activeRows_() {
   var values = sheet_().getDataRange().getValues();
   var limit = Date.now() - EXPIRE_DAYS * 86400000;
@@ -142,8 +143,9 @@ function activeRows_() {
   for (var i = 1; i < values.length; i++) {
     var v = values[i];
     var at = new Date(v[1]).getTime();
-    if (v[4] !== STATE_ON || !(at > limit)) continue;
-    rows.push({ id: String(v[0]), at: at, title: String(v[2]), vol: String(v[3]), token: String(v[5]), key: String(v[6]) });
+    var keep = v[4] === STATE_KEEP;
+    if (!keep && (v[4] !== STATE_ON || !(at > limit))) continue;
+    rows.push({ id: String(v[0]), at: at, title: String(v[2]), vol: String(v[3]), token: String(v[5]), key: String(v[6]), keep: keep });
   }
   return rows;
 }
@@ -152,7 +154,7 @@ function itemsOf_(token) {
   return activeRows_()
     .filter(function (r) { return r.token === String(token); })
     .map(function (r) {
-      var left = Math.ceil((r.at + EXPIRE_DAYS * 86400000 - Date.now()) / 86400000);
+      var left = r.keep ? null : Math.ceil((r.at + EXPIRE_DAYS * 86400000 - Date.now()) / 86400000);
       return { id: r.id, title: r.title, vol: r.vol, left: left };
     });
 }
