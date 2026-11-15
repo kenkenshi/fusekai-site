@@ -1275,7 +1275,7 @@ const RSV_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const RSV_VOLS = ['全巻', '上巻', '下巻', '1巻', '2巻', '3巻', 'その他', 'グッズ'];
 // グッズは巻と一緒に選べない。予約には「グッズ：カレンダー2027」の形で残る（2026-11-15）
 const RSV_GOODS = 'グッズ：';
-const rsvIsGoods = x => String(x.vol).startsWith(RSV_GOODS);
+const rsvIsGoods = x => String(x.vol).startsWith('グッズ');
 const RSV_ERR = 'うまく送れませんでした。時間をおいてもう一度お試しください';
 const rsvStore = {
   get() { try { return localStorage.getItem('rsv_token') || ''; } catch (e) { return ''; } },
@@ -1355,7 +1355,7 @@ function rsvFindTitles(n) {
 function rsvAddRow(title) {
   const row = document.createElement('div');
   row.className = 'rsv-row';
-  row.innerHTML = `<input class="rsv-input" type="text" enterkeyhint="done" maxlength="100" placeholder="作品名" autocomplete="off" autocorrect="off" autocapitalize="off"><button type="button" class="rsv-del" aria-label="この作品を消す">×</button><div class="rsv-cands"></div><p class="rsv-status"></p><div class="rsv-hint"></div><div class="rsv-vols">${RSV_VOLS.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div><input class="rsv-other" type="text" maxlength="12" placeholder="例：4〜6巻"><input class="rsv-other rsv-goods" type="text" maxlength="20" placeholder="グッズの種類（例：アクスタ・カレンダー）">`;
+  row.innerHTML = `<input class="rsv-input" type="text" enterkeyhint="done" maxlength="100" placeholder="作品名" autocomplete="off" autocorrect="off" autocapitalize="off"><button type="button" class="rsv-del" aria-label="この作品を消す">×</button><div class="rsv-cands"></div><p class="rsv-status"></p><div class="rsv-hint"></div><div class="rsv-vols">${RSV_VOLS.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div><input class="rsv-other" type="text" maxlength="12" placeholder="例：4〜6巻"><input class="rsv-other rsv-goods" type="text" maxlength="20" placeholder="グッズの種類（例：アクスタ・缶バッジ）">`;
   const input = row.querySelector('.rsv-input'), cands = row.querySelector('.rsv-cands');
   let timer = 0;
   input.addEventListener('input', () => {
@@ -1387,11 +1387,13 @@ function rsvAddRow(title) {
     const b = e.target.closest('button');
     if (!b) return;
     const solo = v => v === '全巻' || v === 'グッズ';
+    const wasGoods = !!row.querySelector('.rsv-vols [data-v="グッズ"].on');
     const all = solo(b.dataset.v);
     if (!b.classList.contains('on')) row.querySelectorAll('.rsv-vols button').forEach(x => { if (all || solo(x.dataset.v)) x.classList.remove('on'); });
     b.classList.toggle('on');
     rsvSyncOther(row);
-    if (b.dataset.v === 'グッズ' && b.classList.contains('on')) row.querySelector('.rsv-goods').focus();
+    if (b.dataset.v === 'グッズ' && b.classList.contains('on') && !rsvSplitGoods(row)) row.querySelector('.rsv-goods').focus();
+    if (wasGoods !== !!row.querySelector('.rsv-vols [data-v="グッズ"].on')) rsvCheckRow(row);
     rsvSequelHint(row);
   });
   row.querySelector('.rsv-del').addEventListener('click', () => { row.remove(); rsvUpdateRows(); });
@@ -1399,6 +1401,23 @@ function rsvAddRow(title) {
   if (title) { input.value = title; rsvCheckRow(row); }
   rsvUpdateRows();
   return row;
+}
+// 作品名の欄に「ギヴンカレンダー2027」と書いてからグッズを押した人のために、知っている作品名で始まっていれば
+// 「ギヴン」と「カレンダー2027」に分けて入れ直す（二度手間を防ぐ。2026-11-15 けんしの指摘）
+function rsvSplitGoods(row) {
+  const input = row.querySelector('.rsv-input'), goods = row.querySelector('.rsv-goods');
+  const v = input.value.trim();
+  if (!v || goods.value.trim()) return false;
+  const names = [...books.filter(b => b.vol).map(b => b.title), ...(rsvTitles || []).map(t => t.title)];
+  if (names.includes(v)) return false;
+  const best = names.reduce((m, t) => t.length >= 2 && t.length > m.length && t.length < v.length && v.startsWith(t) ? t : m, '');
+  const rest = best ? v.slice(best.length).replace(/^[\s　:：・\-－]+/, '').trim() : '';
+  if (!rest) return false;
+  input.value = best;
+  goods.value = rest.slice(0, 20);
+  rsvCheckRow(row);
+  rsvSaveDraft();
+  return true;
 }
 function rsvSyncOther(row) {
   row.querySelector('.rsv-other:not(.rsv-goods)').classList.toggle('on', !!row.querySelector('.rsv-vols [data-v="その他"].on'));
@@ -1430,7 +1449,7 @@ async function rsvCheckRow(row) {
   const say = (text, near) => { st.textContent = text; st.classList.toggle('on', !!text); st.classList.toggle('near', !!near); };
   const n = norm(v);
   if (!n) { say(''); return; }
-  const onShelf = books.find(b => b.vol && norm(b.title) === n);
+  const onShelf = !row.querySelector('.rsv-vols [data-v="グッズ"].on') && books.find(b => b.vol && norm(b.title) === n);
   const onShelfVol = onShelf ? volText(onShelf) : '';
   const shelf = !onShelf ? '' : /^上下/.test(onShelfVol) ? `本棚にあります（${onShelfVol}）。続編なら作品名を直してください。` : `本棚にあります${onShelfVol ? `（${onShelfVol}）` : ''}。続きの巻を選ぶか、続編なら作品名を直してください。`;
   say(shelf);
@@ -1445,7 +1464,7 @@ function rsvRowVol(row) {
   const on = [...row.querySelectorAll('.rsv-vols button.on')].map(b => b.dataset.v);
   if (!on.length) return '';
   if (on[0] === '全巻') return '全巻';
-  if (on.includes('グッズ')) { const g = row.querySelector('.rsv-goods').value.trim(); return g ? RSV_GOODS + g : ''; }
+  if (on.includes('グッズ')) { const g = row.querySelector('.rsv-goods').value.trim(); return g ? RSV_GOODS + g : 'グッズ'; }
   const parts = on.filter(v => v !== 'その他').map(v => v.replace('巻', ''));
   const raw = row.querySelector('.rsv-other:not(.rsv-goods)').value.trim();
   // 「4〜6」のような巻の書き方なら「巻」をつける。「1つ」「カレンダー」などグッズの書き方はそのまま送る
