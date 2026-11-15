@@ -21,6 +21,8 @@ var RATE_LIMIT = 40;       // 10分あたりの予約作品数（いたずらの
 var NEAR_MIN = 3;          // 近い名前の判定に使う最小の文字数
 var TOKEN_RE = /^[0-9a-fA-F-]{36}$/;
 var VOL_RE = /^(全巻|[0-9０-９上中下〜~・,、\- ]{1,20}巻)$/;
+// グッズなど巻のないもの（「その他」に「1つ」「カレンダー」など）は、30文字までの自由な言葉で受ける。改行・制御文字・<>は通さない（2026-11-15）
+var VOL_FREE_RE = /^[^\u0000-\u001f\u007f<>]{1,30}$/;
 
 // =============================================
 // 受信
@@ -85,7 +87,7 @@ function reserve_(data) {
   for (var i = 0; i < list.length; i++) {
     var title = String(list[i].title || "").trim();
     var vol = String(list[i].vol || "").trim();
-    if (!normKey_(title) || title.length > MAX_TITLE || !VOL_RE.test(vol)) return { ok: false, error: "invalid" };
+    if (!normKey_(title) || title.length > MAX_TITLE || !(VOL_RE.test(vol) || VOL_FREE_RE.test(vol))) return { ok: false, error: "invalid" };
     rows.push({ title: title, vol: vol, key: normKey_(title) });
   }
   if (!countUp_(rows.length)) return { ok: false, error: "busy" };

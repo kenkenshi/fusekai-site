@@ -1346,7 +1346,7 @@ function rsvFindTitles(n) {
 function rsvAddRow(title) {
   const row = document.createElement('div');
   row.className = 'rsv-row';
-  row.innerHTML = `<input class="rsv-input" type="text" enterkeyhint="done" maxlength="100" placeholder="作品名" autocomplete="off" autocorrect="off" autocapitalize="off"><button type="button" class="rsv-del" aria-label="この作品を消す">×</button><div class="rsv-cands"></div><p class="rsv-status"></p><div class="rsv-hint"></div><div class="rsv-vols">${RSV_VOLS.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div><input class="rsv-other" type="text" maxlength="12" placeholder="例：4〜6">`;
+  row.innerHTML = `<input class="rsv-input" type="text" enterkeyhint="done" maxlength="100" placeholder="作品名" autocomplete="off" autocorrect="off" autocapitalize="off"><button type="button" class="rsv-del" aria-label="この作品を消す">×</button><div class="rsv-cands"></div><p class="rsv-status"></p><div class="rsv-hint"></div><div class="rsv-vols">${RSV_VOLS.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div><input class="rsv-other" type="text" maxlength="12" placeholder="例：4〜6巻／グッズは「1つ」など">`;
   const input = row.querySelector('.rsv-input'), cands = row.querySelector('.rsv-cands');
   let timer = 0;
   input.addEventListener('input', () => {
@@ -1430,8 +1430,15 @@ function rsvRowVol(row) {
   if (!on.length) return '';
   if (on[0] === '全巻') return '全巻';
   const parts = on.filter(v => v !== 'その他').map(v => v.replace('巻', ''));
-  const other = row.querySelector('.rsv-other').value.trim().replace(/巻$/, '');
-  if (on.includes('その他')) { if (!other) return ''; parts.push(other); }
+  const raw = row.querySelector('.rsv-other').value.trim();
+  // 「4〜6」のような巻の書き方なら「巻」をつける。「1つ」「カレンダー」などグッズの書き方はそのまま送る
+  const isVol = /^[0-9０-９上中下〜~・,、\- ]+巻?$/.test(raw);
+  const other = isVol ? raw.replace(/巻$/, '') : raw;
+  if (on.includes('その他')) {
+    if (!other) return '';
+    if (!isVol) return parts.length ? parts.join('・') + '巻・' + other : other;
+    parts.push(other);
+  }
   return parts.join('・') + '巻';
 }
 function rsvUpdateRows() {
