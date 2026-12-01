@@ -657,7 +657,7 @@ body.typing .lib-dock, body.kb .lib-dock { bottom: var(--kb, 0px); padding-botto
           <button type="button" class="rsv-add" id="rsv-add">＋ 作品を追加</button>
           <button type="button" class="rsv-send" id="rsv-send">予約する</button>
           <p class="rsv-err" id="rsv-err"></p>
-          <p class="rsv-note">予約は30日で自動的に消えます。作品は一覧には載らず、同じ作品を探した人にだけ「準備中」と出ます。候補は国立国会図書館書誌データをもとに作成しています。</p>
+          <p class="rsv-note">予約は60日で自動的に消えます。作品は一覧には載らず、同じ作品を探した人にだけ「準備中」と出ます。候補は国立国会図書館書誌データをもとに作成しています。</p>
         </div>
         <button type="button" class="rsv-skip" id="rsv-skip"><b>送り先を見る ›</b><small>本以外を送るとき・予約しないとき</small></button>
         <div id="g-send-info" class="rsv-off">
@@ -1533,7 +1533,7 @@ function rsvRenderBox() {
     + (rsvJustDone ? '<p class="rsv-ok">予約しました！</p>' : '')
     + undo
     + rsvItems.map(x => `<div class="rsv-item"><div><b>${esc(x.title)}</b><small>${esc(x.vol)}／${x.left == null ? '期限なし' : `あと${x.left}日で自動で消えます`}</small></div><button type="button" data-cancel="${esc(x.id)}">取り消す</button></div>`).join('')
-    + (rsvItems.length ? '<button type="button" class="rsv-add" id="rsv-more">＋ 作品を追加</button><div class="rsv-linknote"><b>別のアプリから開くと、この予定は出ないことがあります</b><ul><li>予約はそのまま残ります。ほかのお嬢には「準備中」と出ます</li><li>取り消さなくても、30日たつと自動で消えます</li></ul></div><button type="button" class="rsv-link" id="rsv-link">別のアプリでも見られるリンクをコピー</button>' : '');
+    + (rsvItems.length ? '<button type="button" class="rsv-add" id="rsv-more">＋ 作品を追加</button><div class="rsv-linknote"><b>別のアプリから開くと、この予定は出ないことがあります</b><ul><li>予約はそのまま残ります。ほかのお嬢には「準備中」と出ます</li><li>取り消さなくても、60日たつと自動で消えます</li></ul></div><button type="button" class="rsv-link" id="rsv-link">別のアプリでも見られるリンクをコピー</button>' : '');
 }
 function rsvChev() {
   document.querySelectorAll('.g-cards .card > .g-top[data-open]').forEach(t => { t.querySelector('.chev').textContent = t.parentElement.classList.contains('closed') ? '›' : '⌄'; });
@@ -1698,7 +1698,7 @@ function rsvAskCancel(item) {
   });
   $('rsv-modal-no').focus();
 }
-// 取り消した直後なら元に戻せる（予約し直すので、期限はまた30日になる）
+// 取り消した直後なら元に戻せる（予約し直すので、期限はまた60日になる）
 let rsvUndo = null;
 async function rsvUndoCancel(btn) {
   if (!rsvUndo) return;
