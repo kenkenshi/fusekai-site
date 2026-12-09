@@ -931,11 +931,13 @@ function openJump(on) {
   $('jump-panel').hidden = !on; $('jump').classList.toggle('open', on); $('jump').setAttribute('aria-expanded', on);
   if (on) { const c = $('jump-panel').querySelector('.on'); $('jump-panel').scrollTop = c ? c.offsetTop - 60 : 0; }
 }
+// お嬢からのプレゼント（G列「入手」に何か入っている作品。既読もこれから読むも含む）
+const giftBooks = () => read.concat(later).filter(b => b.gift);
 // 「見る」の中身（件数つき）。ドラマCD・グッズは1つもなければ出さない
 function fillCatSel() {
-  const opts = [['all', 'すべて', read.length + later.length], ['read', '既読', read.length], ['later', 'これから読む', later.length], ['cd', 'ドラマCD', goodsIn('cd').length], ['goods', 'グッズ', goodsIn('goods').length]]
+  const opts = [['all', 'すべて', read.length + later.length], ['read', '既読', read.length], ['later', 'これから読む', later.length], ['gift', 'プレゼント', giftBooks().length], ['cd', 'ドラマCD', goodsIn('cd').length], ['goods', 'グッズ', goodsIn('goods').length]]
     .filter(([c, , n]) => n || !isGoodsCat(c));
-  $('cat-sel').innerHTML = opts.map(([c, l, n]) => `<option value="${c}">${l}${books.length || isGoodsCat(c) ? '　' + n : ''}</option>`).join('');
+  $('cat-sel').innerHTML = opts.map(([c, l, n]) => `<option value="${c}">${l}${books.length || isGoodsCat(c) ? ' ' + n : ''}</option>`).join('');
   syncPicks();
 }
 // ドラマCD・グッズは届いた順だけなので、並び順は隠す
@@ -946,6 +948,8 @@ function syncPicks() {
 }
 $('cat-sel').addEventListener('change', e => { cat = e.target.value; history.replaceState(null, '', '#lib/' + cat); renderLib(); window.scrollTo(0, 0); });
 $('sort-sel').addEventListener('change', e => { sortBy = e.target.value; try { localStorage.setItem('fusekai-sort', sortBy); } catch (err) {} renderLib(); window.scrollTo(0, 0); });
+// すべて・プレゼントは既読とこれから読むがまざるので、表紙に「これから読む」の札を出す
+const showLaterTag = () => cat === 'all' || cat === 'gift';
 function renderLib() {
   if (!books.length) return;
   searchMemo.set('lq', $('lq').value);
@@ -954,13 +958,13 @@ function renderLib() {
   $('p-lib').classList.toggle('searching', !!lq);
   $('p-lib').classList.toggle('cat-goods', isGoodsCat(cat));
   if (isGoodsCat(cat)) { renderLibGoods(lq); return; }
-  const list = (cat === 'all' ? read.concat(later) : cat === 'read' ? read : later)
+  const list = (cat === 'all' ? read.concat(later) : cat === 'gift' ? giftBooks() : cat === 'read' ? read : later)
     .filter(b => !lq || titleKeys(b).concat(b.author).some(x => norm(x).includes(lq)))
     .sort((a, b) => norm(a.yomi || a.title).localeCompare(norm(b.yomi || b.title), 'ja'));
   if (lq) {
     $('groups').innerHTML = list.length
-      ? `<section class="group"><h3>見つかった作品 <small>${list.length}作品</small></h3><div class="grid">${list.map(b => bookHTML(b, cat === 'all')).join('')}</div></section>`
-      : `<div class="lib-none"><b>「${esc($('lq').value)}」</b>は${cat === 'all' ? '本棚に' : cat === 'read' ? '既読に' : 'これから読むに'}ありませんでした<br>${cat === 'all' ? '' : '<button type="button" data-cat-all>すべての中で探す</button><br>'}<button type="button" data-fukyou>けんしに布教する</button></div>`;
+      ? `<section class="group"><h3>見つかった作品 <small>${list.length}作品</small></h3><div class="grid">${list.map(b => bookHTML(b, showLaterTag())).join('')}</div></section>`
+      : `<div class="lib-none"><b>「${esc($('lq').value)}」</b>は${cat === 'all' ? '本棚に' : cat === 'gift' ? 'お嬢からのプレゼントに' : cat === 'read' ? '既読に' : 'これから読むに'}ありませんでした<br>${cat === 'all' ? '' : '<button type="button" data-cat-all>すべての中で探す</button><br>'}<button type="button" data-fukyou>けんしに布教する</button></div>`;
     watchImgs($('groups'));
     syncPicks();
     return;
@@ -973,7 +977,7 @@ function renderLib() {
   if (!kanaMode) { setJump(sortBy === 'pub' ? libHeads[0] : ''); $('jump-panel').innerHTML = jumpPanelHTML(jumps); }
   // 作家さん順は、その作家さんの1冊目に飛べる印をつける
   const firstOf = new Map(jumps.filter(j => j.first).map(j => [j.first, j.to]));
-  const card = b => { const h = bookHTML(b, cat === 'all'); return firstOf.has(b) ? h.replace(' class="book', ` id="${firstOf.get(b)}" class="book`) : h; };
+  const card = b => { const h = bookHTML(b, showLaterTag()); return firstOf.has(b) ? h.replace(' class="book', ` id="${firstOf.get(b)}" class="book`) : h; };
   $('groups').innerHTML = groups.map(([, l, h], i) => `<section class="group" id="g-${i}"><h3>${esc(h)} <small>${l.length}作品</small></h3><div class="grid">${l.map(card).join('')}</div></section>`).join('');
   watchImgs($('groups'));
   syncPicks();
@@ -1725,7 +1729,7 @@ function route(keepScroll) {
   const h = decodeURIComponent(location.hash.slice(1));
   const [p, arg] = h.split('/');
   if (p === 'lib') {
-    const c = ['all', 'read', 'later', 'goods', 'cd'].includes(arg) ? arg : 'all';
+    const c = ['all', 'read', 'later', 'gift', 'goods', 'cd'].includes(arg) ? arg : 'all';
     if (c !== cat || !$('groups').querySelector('.group')) { cat = c; renderLib(); }
     show('lib');
   } else if (p === 'work' && arg) {
