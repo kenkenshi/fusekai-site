@@ -850,7 +850,13 @@ document.addEventListener('keydown', e => {
 /* ── 検索 ── */
 const norm = s => (s || '').normalize('NFKC').toLowerCase()
   .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
-  .replace(/[\s・、。,.!?！？「」『』()（）〜~\-ー:：♡☆★]/g, '');
+  .replace(/[\s・、。,.!?！？「」『』()（）〜~\-ー:：♡☆★'’]/g, '');
+// 作品集は、収録元のシリーズを探したときにも関連作品として表示する
+const RELATED_WORKS = {
+  'SWALLOW’S BOX 里つばめ作品集': ['GAPSシリーズ', 'DOGSシリーズ']
+};
+const relatedBooks = (matches, shelf) => shelf.filter(b =>
+  !matches.includes(b) && (RELATED_WORKS[b.title] || []).some(title => matches.some(m => m.title === title)));
 const hitHTML = b => `<button class="hit" data-i="${books.indexOf(b)}">${b.img ? `<img src="${esc(imgAt(b.img, 120))}" alt="">` : '<span class="ph"></span>'}<span><b>${esc(b.title)}</b><small>${esc(b.author + (b.isSeries ? '・全' + b.members.length + '冊' : ''))}</small></span><span class="pill${b.later ? ' later' : ''}">${b.later ? 'これから読む' : '既読'}</span></button>`;
 // グッズの「作品名」のうち、漫画の作品ではないもの
 const NOT_WORK = ['チンアナゴ', 'J.GARDEN', '男子高校生、はじめての'];
@@ -868,13 +874,15 @@ function search(q) {
   const onShelf = books.filter(b => !b.parent);
   const byTitle = onShelf.filter(b => titleKeys(b).some(x => norm(x).includes(n)));
   const byAuthor = onShelf.filter(b => !byTitle.includes(b) && norm(b.author).includes(n));
+  const byRelated = relatedBooks(byTitle, onShelf).filter(b => !byAuthor.includes(b));
+  const relatedPart = byRelated.length ? '<div class="head">関連作品</div>' + byRelated.map(hitHTML).join('') : '';
   // グッズ・ドラマCDも予測に出す（作品名・読み・中身で）
   const byGoods = goods.filter(g => [g.title, g.what, (books.find(b => b.title === g.title) || {}).yomi].some(x => norm(x).includes(n))).reverse();
   const goodsPart = byGoods.length ? '<div class="head">グッズ・ドラマCD</div>' + byGoods.slice(0, 6).map(goodsHitHTML).join('') : '';
   if (byTitle.length + byAuthor.length) {
     $('sugg').innerHTML =
       (byTitle.length ? '<div class="head">作品名</div>' + byTitle.slice(0, 8).map(hitHTML).join('') : '') +
-      (byAuthor.length ? '<div class="head">作者名</div>' + byAuthor.slice(0, 8).map(hitHTML).join('') : '') + goodsPart;
+      (byAuthor.length ? '<div class="head">作者名</div>' + byAuthor.slice(0, 8).map(hitHTML).join('') : '') + relatedPart + goodsPart;
     $('sugg').classList.add('on'); $('none').classList.remove('on');
   } else {
     // 本棚にない作品でも、ドラマCDなどだけ持っているときは上に出す
@@ -958,12 +966,15 @@ function renderLib() {
   $('p-lib').classList.toggle('searching', !!lq);
   $('p-lib').classList.toggle('cat-goods', isGoodsCat(cat));
   if (isGoodsCat(cat)) { renderLibGoods(lq); return; }
-  const list = (cat === 'all' ? read.concat(later) : cat === 'gift' ? giftBooks() : cat === 'read' ? read : later)
+  const shelf = cat === 'all' ? read.concat(later) : cat === 'gift' ? giftBooks() : cat === 'read' ? read : later;
+  const list = shelf
     .filter(b => !lq || titleKeys(b).concat(b.author).some(x => norm(x).includes(lq)))
     .sort((a, b) => norm(a.yomi || a.title).localeCompare(norm(b.yomi || b.title), 'ja'));
   if (lq) {
+    const related = relatedBooks(list, shelf);
+    const relatedPart = related.length ? `<section class="group"><h3>関連作品 <small>${related.length}作品</small></h3><div class="grid">${related.map(b => bookHTML(b, showLaterTag())).join('')}</div></section>` : '';
     $('groups').innerHTML = list.length
-      ? `<section class="group"><h3>見つかった作品 <small>${list.length}作品</small></h3><div class="grid">${list.map(b => bookHTML(b, showLaterTag())).join('')}</div></section>`
+      ? `<section class="group"><h3>見つかった作品 <small>${list.length}作品</small></h3><div class="grid">${list.map(b => bookHTML(b, showLaterTag())).join('')}</div></section>` + relatedPart
       : `<div class="lib-none"><b>「${esc($('lq').value)}」</b>は${cat === 'all' ? '本棚に' : cat === 'gift' ? 'お嬢からのプレゼントに' : cat === 'read' ? '既読に' : 'これから読むに'}ありませんでした<br>${cat === 'all' ? '' : '<button type="button" data-cat-all>すべての中で探す</button><br>'}<button type="button" data-fukyou>けんしに布教する</button></div>`;
     watchImgs($('groups'));
     syncPicks();
