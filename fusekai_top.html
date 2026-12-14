@@ -137,13 +137,15 @@ input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; dis
 .foot p { margin-top: 12px; font-size: 11px; color: var(--ink-soft); }
 
 /* ===== 本の表紙 ===== */
-.book { display: block; width: 100%; text-align: left; }
+.book { display: block; width: 100%; min-width: 0; text-align: left; }
 .cover {
   position: relative; width: 100%; aspect-ratio: 3/4.2; border-radius: 8px; overflow: hidden;
   background: linear-gradient(160deg, #efe1fb, #fde6f2);
   box-shadow: 0 2px 0 rgba(26,10,48,.08), 0 8px 18px rgba(80,30,130,.16);
 }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 読み込み前後の画像サイズで、本棚の列幅や表紙の縦横比を変えない */
+.cover > img { position: absolute; inset: 0; }
 .cover .noimg { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; text-align: center; font-size: 12px; font-weight: 900; color: var(--ink-soft); }
 .badge { position: absolute; left: 6px; top: 6px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--pink); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 .badge svg { width: 14px; height: 14px; }
@@ -225,7 +227,7 @@ body.typing .totop, body.kb .totop { display: none !important; }
 .group h3 { margin: 20px 0 10px; font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
 .group h3 small { color: var(--ink-soft); font-weight: 700; }
 .group h3::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; padding-bottom: 8px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; padding-bottom: 8px; }
 .loading { padding: 40px 0; text-align: center; color: var(--ink-soft); font-size: 13px; }
 
 /* ===== 作品 ===== */
@@ -248,7 +250,7 @@ body.typing .totop, body.kb .totop { display: none !important; }
 .radio-note em { font-style: normal; color: var(--pink); }
 .same { margin-top: 26px; }
 .same h2 { font-size: 16px; font-weight: 900; margin-bottom: 10px; }
-.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; padding: 4px 0 16px; }
+.row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; padding: 4px 0 16px; }
 .same .only { font-size: 13px; color: var(--ink-soft); }
 
 /* ===== お嬢から届いたグッズ ===== */
@@ -393,13 +395,13 @@ body.typing .lib-dock, body.kb .lib-dock { bottom: var(--kb, 0px); padding-botto
   body[data-page="lib"] .lib-dock { bottom: 20px; left: 50%; right: auto; width: 480px; transform: translateX(-50%); padding: 0; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
   body[data-page="lib"] { padding-bottom: 90px; }
   .totop { right: 28px; bottom: 26px; }
-  .grid { grid-template-columns: repeat(6, 1fr); gap: 22px 18px; }
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 18px; }
   .work-main { display: grid; grid-template-columns: 320px 1fr; gap: 40px; align-items: start; }
   .work-cover { width: 100%; max-width: none; margin: 0; position: sticky; top: 90px; }
   .work-info { margin-top: 0; }
   .work-info h1 { font-size: 32px; }
   .acts, .work-info .talk, .work-info .thanks { max-width: 520px; }
-  .row { grid-template-columns: repeat(5, 1fr); gap: 18px 14px; }
+  .row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 14px; }
   .goods-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
   #p-gift .sheet { max-width: 900px; }
   .g-cards { grid-template-columns: 1fr 1fr; align-items: start; }
