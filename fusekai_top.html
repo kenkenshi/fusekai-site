@@ -235,10 +235,10 @@ body.typing .totop, body.kb .totop { display: none !important; }
 .back { font-size: 13px; font-weight: 700; color: var(--purple); }
 .work-main { margin-top: 12px; }
 .work-cover { width: 62%; max-width: 260px; margin: 0 auto; }
-.work-info { margin-top: 18px; }
+.work-info { margin-top: 18px; min-width: 0; }
 .label { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; background: var(--cyan); }
 .label.later { background: var(--orange); }
-.work-info h1 { margin-top: 8px; font-size: 23px; font-weight: 900; line-height: 1.4; }
+.work-info h1 { margin-top: 8px; font-size: 23px; font-weight: 900; line-height: 1.4; white-space: nowrap; overflow: hidden; }
 .work-info .au { margin-top: 4px; color: var(--ink-soft); font-size: 14px; }
 .memo { margin-top: 16px; background: #fff; border-radius: var(--radius); border: 2px solid var(--ink); padding: 14px 16px; font-size: 15px; line-height: 1.8; white-space: pre-wrap; }
 .memo::before { content: 'けんしのひとこと'; display: block; font-size: 11px; font-weight: 900; color: var(--pink); margin-bottom: 4px; white-space: normal; }
@@ -1099,6 +1099,30 @@ window.addEventListener('popstate', closeGoods);
 
 /* ── 作品ページ ── */
 let current = null;
+// 作品名は省略せず、表示幅に合わせて1行に収める。短い題名は元の文字サイズを保つ。
+function fitWorkTitle() {
+  const title = $('w-title');
+  if (!title.clientWidth) return;
+  title.style.fontSize = '';
+  const max = parseFloat(getComputedStyle(title).fontSize);
+  if (title.scrollWidth <= title.clientWidth) return;
+  let low = 1, high = max;
+  for (let i = 0; i < 10; i++) {
+    const size = (low + high) / 2;
+    title.style.fontSize = size + 'px';
+    if (title.scrollWidth <= title.clientWidth) low = size;
+    else high = size;
+  }
+  title.style.fontSize = (Math.floor(low * 10) / 10) + 'px';
+}
+let titleFitFrame;
+function scheduleWorkTitleFit() {
+  cancelAnimationFrame(titleFitFrame);
+  titleFitFrame = requestAnimationFrame(fitWorkTitle);
+}
+if ('ResizeObserver' in window) new ResizeObserver(scheduleWorkTitleFit).observe($('w-title'));
+window.addEventListener('resize', scheduleWorkTitleFit);
+if (document.fonts) document.fonts.ready.then(scheduleWorkTitleFit);
 function renderWork(b) {
   current = b;
   $('w-cover').innerHTML = coverHTML(b, 600, false, true);
@@ -1736,6 +1760,7 @@ function show(p) {
   if (prev) scrollMemo[prev] = window.scrollY;
   document.querySelectorAll('.page').forEach(el => el.classList.toggle('on', el.id === 'p-' + p));
   document.body.dataset.page = p;
+  if (p === 'work') fitWorkTitle();
   document.querySelectorAll('.bar nav [data-go], .tabbar [data-go]').forEach(el => el.classList.toggle('on', el.dataset.go === p || (p === 'work' && el.dataset.go === 'lib')));
 }
 function route(keepScroll) {
