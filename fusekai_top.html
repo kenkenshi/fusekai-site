@@ -185,6 +185,10 @@ div.book[data-i] { cursor: pointer; }
   .picks .dd select { padding-left: 9px; padding-right: 20px; font-size: 14px; }
   .picks .dd::after { right: 7px; }
 }
+/* スマホでも西暦と件数まで見えるよう、「見る」を少し広くする。 */
+@media (max-width: 440px) {
+  .picks .dd:first-child { flex: 1.45; }
+}
 /* 本棚の「見る」「並び順」はプルダウン2つ（2026-11-14 けんしがC案を選択） */
 .picks { display: flex; gap: 8px; }
 .dd { position: relative; flex: 1; min-width: 0; max-width: 240px; }
@@ -923,7 +927,7 @@ const ROWS = [['あ','あいうえおぁぃぅぇぉゔ'],['か','かきくけ�
 const rowKey = str => { const c = norm(str)[0]; if (!c) return '英'; const r = ROWS.find(([, s]) => s.includes(c)); return r ? r[0] : '英'; };
 const rowOf = b => rowKey(b.yomi || b.title);
 // 年間読書記録の本編のみ。各行は [書名, その年に読んだ冊数, 特定の巻だけを示す場合の表示]。
-// 所持巻・シリーズ全体とは別に記録し、年が変わっても同じURLで見返せるようにする。
+// 新しい年の最初の読了時に西暦をキーにして追加する。過去の年とそのURLは残す。
 const READING_LOG = {
   2026: [
     ["青と碧", 2],
@@ -1063,7 +1067,6 @@ function buildYearShelves() {
     yearShelves.set(year, { items, cards: groupYearCovers(items) });
   }
 }
-const thisYear = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', timeZone: 'Asia/Tokyo' }).formatToParts(new Date()).find(p => p.type === 'year').value;
 function showYearSummary(year, items) {
   const box = $('year-summary');
   box.hidden = !items;
@@ -1109,7 +1112,9 @@ function openJump(on) {
 const giftBooks = () => read.concat(later).filter(b => b.gift);
 // 「見る」の中身（件数つき）。ドラマCD・グッズは1つもなければ出さない
 function fillCatSel() {
-  const years = [...yearShelves].reverse().map(([year, { items }]) => [year, year === thisYear ? '今年読んだ' : year + '年に読んだ', items.length]);
+  const years = [...yearShelves]
+    .sort(([a], [b]) => Number(b) - Number(a))
+    .map(([year, { items }]) => [year, year + '年に読んだ', items.length]);
   const opts = [['all', 'すべて', read.length + later.length], ['read', '既読', read.length], ...years,
     ['later', 'これから読む', later.length], ['gift', 'プレゼント', giftBooks().length],
     ['cd', 'ドラマCD', goodsIn('cd').length], ['goods', 'グッズ', goodsIn('goods').length]]
