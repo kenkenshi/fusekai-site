@@ -826,10 +826,13 @@ const lazyIO = 'IntersectionObserver' in window
   : null;
 function loadImg(img) {
   if (img.src) return;
+  // 詳細の大きな表紙を取得できなければ、一覧の画像、次にドライブの予備URLを試す。
+  const src = img.dataset.src;
+  const fallbacks = [src.replace(/=w600$/, '=w400'), img.dataset.backup].filter(url => url && url !== src);
   img.addEventListener('error', () => {
-    if (img.dataset.backup && img.src !== img.dataset.backup) img.src = img.dataset.backup;
+    if (fallbacks.length) img.src = fallbacks.shift();
   });
-  img.src = img.dataset.src;
+  img.src = src;
 }
 function watchImgs(root) {
   root.querySelectorAll('img[data-src]').forEach(img => lazyIO ? lazyIO.observe(img) : loadImg(img));
@@ -936,8 +939,8 @@ const READING_LOG = {
     ["推しの性癖がヤバすぎました！", 2],
     ["お父さんは性的コンテンツ", 3],
     ["鬼と天国", 2, "上下巻"],
-    ["鬼と天国 及", 1],
     ["鬼と天国 再", 1],
+    ["鬼と天国 及", 1],
     ["お前のほうからキスしてくれよ", 1],
     ["Ωの花燭 共鳴恋情", 2],
     ["おれの癒やしのぽっちゃりくん", 1],
@@ -949,10 +952,10 @@ const READING_LOG = {
     ["きみはマシェリ", 1],
     ["キモチイイって日本語で何て言うの？", 1],
     ["GAPS", 1],
-    ["GAPS apples and oranges", 1],
-    ["GAPS off limits", 1],
-    ["GAPS hanker", 1],
     ["GAPS RISKY DAYS", 1],
+    ["GAPS apples and oranges", 1],
+    ["GAPS hanker", 1],
+    ["GAPS off limits", 1],
     ["京極家の結婚", 1],
     ["京極家の純愛", 1],
     ["京極家の初夜", 1],
@@ -1025,6 +1028,24 @@ const recordOnly = {
   'どうしても触れたくない': { author: 'ヨネダコウ', ay: 'よねだこう', pub: '大洋図書', yomi: 'どうしてもふれたくない' },
   'それでも、やさしい恋をする': { author: 'ヨネダコウ', ay: 'よねだこう', pub: '大洋図書', yomi: 'それでもやさしいこいをする' }
 };
+// 年間の集計は書名ごと。共通の表紙は本棚に一度だけ出し、詳細にはその年に読んだ分だけを並べる。
+function groupYearCovers(items) {
+  const covers = new Map();
+  for (const item of items) {
+    // 写真のない作品は別々に残す。ドライブの画像サイズ違いは同じ写真として扱う。
+    const key = item.img ? imgAt(item.img, 400) : item;
+    if (!covers.has(key)) covers.set(key, []);
+    covers.get(key).push(item);
+  }
+  return [...covers.values()].map(members => {
+    const first = members[0];
+    if (members.length === 1) return first;
+    const count = members.reduce((sum, m) => sum + m.count, 0);
+    const title = first.source.series || first.source.title + 'シリーズ';
+    return { ...first, title, count, vol: count + '冊', isSeries: true, members, imgs: [first.img],
+      gift: members.some(m => m.gift) };
+  });
+}
 const yearShelves = new Map();
 function buildYearShelves() {
   const byTitle = new Map(books.filter(b => !b.isSeries).map(b => [norm(b.title), b]));
@@ -1039,7 +1060,7 @@ function buildYearShelves() {
         memo: info.later ? '' : info.memo || ''
       };
     });
-    yearShelves.set(year, items);
+    yearShelves.set(year, { items, cards: groupYearCovers(items) });
   }
 }
 const thisYear = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', timeZone: 'Asia/Tokyo' }).formatToParts(new Date()).find(p => p.type === 'year').value;
@@ -1088,7 +1109,7 @@ function openJump(on) {
 const giftBooks = () => read.concat(later).filter(b => b.gift);
 // 「見る」の中身（件数つき）。ドラマCD・グッズは1つもなければ出さない
 function fillCatSel() {
-  const years = [...yearShelves].reverse().map(([year, items]) => [year, year === thisYear ? '今年読んだ' : year + '年に読んだ', items.length]);
+  const years = [...yearShelves].reverse().map(([year, { items }]) => [year, year === thisYear ? '今年読んだ' : year + '年に読んだ', items.length]);
   const opts = [['all', 'すべて', read.length + later.length], ['read', '既読', read.length], ...years,
     ['later', 'これから読む', later.length], ['gift', 'プレゼント', giftBooks().length],
     ['cd', 'ドラマCD', goodsIn('cd').length], ['goods', 'グッズ', goodsIn('goods').length]]
@@ -1114,9 +1135,9 @@ function renderLib() {
   $('p-lib').classList.toggle('searching', !!lq);
   $('p-lib').classList.toggle('cat-goods', isGoodsCat(cat));
   const annual = yearShelves.get(cat);
-  showYearSummary(cat, annual);
+  showYearSummary(cat, annual?.items);
   if (isGoodsCat(cat)) { renderLibGoods(lq); return; }
-  const shelf = annual || (cat === 'all' ? read.concat(later) : cat === 'gift' ? giftBooks() : cat === 'read' ? read : later);
+  const shelf = annual?.cards || (cat === 'all' ? read.concat(later) : cat === 'gift' ? giftBooks() : cat === 'read' ? read : later);
   const list = shelf
     .filter(b => !lq || titleKeys(b).concat(b.author, b.ay, b.source?.title, b.source?.series).some(x => norm(x).includes(lq)))
     .sort((a, b) => norm(a.yomi || a.title).localeCompare(norm(b.yomi || b.title), 'ja'));
@@ -1278,7 +1299,8 @@ function renderWork(b) {
   $('w-label').textContent = b.year ? b.year + '年に読んだ' : b.later ? 'これから読む' : '既読';
   $('w-label').className = 'label' + (b.later ? ' later' : '');
   $('w-title').textContent = b.title;
-  $('w-author').textContent = b.author + (b.isSeries ? '　全' + b.members.length + '冊' : volText(b) ? '　' + b.vol.replace(/^積読[\s　:：・,，]*/, '') : '');
+  const volume = b.isSeries && !b.year ? '全' + b.members.length + '冊' : b.vol.replace(/^積読[\s　:：・,，]*/, '');
+  $('w-author').textContent = b.author + (volume ? '　' + volume : '');
   // シリーズは収録タイトルを順番に全部出す（押すとその巻の表紙に切り替わる）
   $('w-series').hidden = !b.isSeries;
   $('w-series').innerHTML = b.isSeries ? b.members.map((m, k) => {
@@ -1920,7 +1942,9 @@ function route(keepScroll) {
     show('lib');
   } else if (p === 'work' && arg) {
     if (!books.length) return;
-    const hit = yearShelves.get(year)?.find(x => x.title === arg) || books.find(x => x.title === arg);
+    // まとめる前の個別リンクからも、その年の収録タイトルを開ける。
+    const hit = yearShelves.get(year)?.cards.find(x => x.title === arg || x.members?.some(m => m.title === arg))
+      || books.find(x => x.title === arg);
     if (!hit) { show('top'); return; }
     // シリーズの巻の題名で開かれたときは、シリーズのページを出す
     const b = hit.parent || hit;
