@@ -176,6 +176,15 @@ div.book[data-i] { cursor: pointer; }
 
 /* ===== 本棚 ===== */
 .lib-head { padding: 18px 0 0; }
+.year-summary:not([hidden]) { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-top: 16px; }
+.year-summary h2 { font-size: clamp(17px, 4.5vw, 22px); font-weight: 900; }
+.year-summary p { color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+.year-summary b { font-size: 18px; color: #9028ac; margin-right: 2px; }
+.year-summary b + b { margin-left: 10px; }
+@media (max-width: 374px) {
+  .picks .dd select { padding-left: 9px; padding-right: 20px; font-size: 14px; }
+  .picks .dd::after { right: 7px; }
+}
 /* 本棚の「見る」「並び順」はプルダウン2つ（2026-11-14 けんしがC案を選択） */
 .picks { display: flex; gap: 8px; }
 .dd { position: relative; flex: 1; min-width: 0; max-width: 240px; }
@@ -553,6 +562,7 @@ body.typing .lib-dock, body.kb .lib-dock { bottom: var(--kb, 0px); padding-botto
         <label class="dd" id="sort-dd"><small>並び順</small><select id="sort-sel" aria-label="並び順"><option value="title">作品名順</option><option value="pub">出版社順</option><option value="author">作家さん順</option></select></label>
       </div>
     </div>
+    <div id="year-summary" class="year-summary" hidden></div>
     <div class="lib-sticky">
       <div class="kana" id="kana"></div>
       <button type="button" class="jump" id="jump" hidden aria-expanded="false"></button>
@@ -761,6 +771,7 @@ async function loadBooks() {
     })).filter(b => b.title);
     books.forEach(b => { b.later = b.vol.startsWith('積読'); });
     makeSeries();
+    buildYearShelves();
     if (goods.length) renderGoods();
     const shelved = books.filter(b => b.vol && !b.parent);
     read = shelved.filter(b => !b.later);
@@ -837,7 +848,8 @@ function bookHTML(b, showLater) {
   // スワイプできる表紙はbuttonの中だとiPhoneで横に動かないので、divをボタン代わりにする
   const multi = b.imgs && b.imgs.length > 1;
   const open = multi ? 'div role="button" tabindex="0"' : 'button', close = multi ? 'div' : 'button';
-  return `<${open} class="book${b.isSeries ? ' ser' : ''}" data-i="${books.indexOf(b)}">${coverHTML(b, 400, showLater)}<div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)}</div></${close}>`;
+  const link = b.year ? `data-year="${b.year}" data-title="${esc(b.title)}"` : `data-i="${books.indexOf(b)}"`;
+  return `<${open} class="book${b.isSeries ? ' ser' : ''}" ${link}>${coverHTML(b, 400, showLater)}<div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)}</div></${close}>`;
 }
 document.addEventListener('scroll', e => {
   const s = e.target;
@@ -907,6 +919,137 @@ $('q-clear').addEventListener('click', e => { e.preventDefault(); $('q').value =
 const ROWS = [['あ','あいうえおぁぃぅぇぉゔ'],['か','かきくけこがぎぐげご'],['さ','さしすせそざじずぜぞ'],['た','たちつてとだぢづでどっ'],['な','なにぬねの'],['は','はひふへほばびぶべぼぱぴぷぺぽ'],['ま','まみむめも'],['や','やゆよゃゅょ'],['ら','らりるれろ'],['わ','わをん']];
 const rowKey = str => { const c = norm(str)[0]; if (!c) return '英'; const r = ROWS.find(([, s]) => s.includes(c)); return r ? r[0] : '英'; };
 const rowOf = b => rowKey(b.yomi || b.title);
+// 年間読書記録の本編のみ。各行は [書名, その年に読んだ冊数, 特定の巻だけを示す場合の表示]。
+// 所持巻・シリーズ全体とは別に記録し、年が変わっても同じURLで見返せるようにする。
+const READING_LOG = {
+  2026: [
+    ["青と碧", 2],
+    ["アフターグロウ", 1, "2巻"],
+    ["αの花嫁 共鳴恋情", 4],
+    ["アンチロマンス", 2],
+    ["イキガミとドナー", 2],
+    ["イキガミとドナー 二人のイキガミ", 2],
+    ["165185", 4],
+    ["In These Words", 5],
+    ["裏切り者のラブソング", 1, "4巻"],
+    ["エスケープジャーニー", 3],
+    ["推しの性癖がヤバすぎました！", 2],
+    ["お父さんは性的コンテンツ", 3],
+    ["鬼と天国", 2, "上下巻"],
+    ["鬼と天国 及", 1],
+    ["鬼と天国 再", 1],
+    ["お前のほうからキスしてくれよ", 1],
+    ["Ωの花燭 共鳴恋情", 2],
+    ["おれの癒やしのぽっちゃりくん", 1],
+    ["温泉で秘密のお泊まり、241回目", 1],
+    ["課長、結婚しましょう!!", 1],
+    ["神様なんか信じない僕らのエデン", 4],
+    ["紙の舟で眠る", 2],
+    ["君の夜に触れる", 1],
+    ["きみはマシェリ", 1],
+    ["キモチイイって日本語で何て言うの？", 1],
+    ["GAPS", 1],
+    ["GAPS apples and oranges", 1],
+    ["GAPS off limits", 1],
+    ["GAPS hanker", 1],
+    ["GAPS RISKY DAYS", 1],
+    ["京極家の結婚", 1],
+    ["京極家の純愛", 1],
+    ["京極家の初夜", 1],
+    ["京極家の誓い", 1],
+    ["京極家の蜜月", 1],
+    ["クズ男のポエム", 2, "上下巻"],
+    ["Kの支配者", 1],
+    ["恋をするならひれ伏して", 1],
+    ["心を殺す方法", 4],
+    ["52ヘルツの共振", 1],
+    ["コッコとのこと", 1],
+    ["囀る鳥は羽ばたかない", 1, "10巻"],
+    ["佐倉主任はZ世代がわからない。", 1],
+    ["ジェラシー", 5],
+    ["シャングリラの鳥", 3],
+    ["シュガードラッグ", 3],
+    ["ジュリエットを撃て", 2],
+    ["巣箱の王子様", 2],
+    ["スモークブルーの雨のち晴れ", 9],
+    ["セクハラブラザーズ", 1],
+    ["セクハラブラザーズ 愛されすぎ編", 1],
+    ["セックスセールスドライバー", 2],
+    ["それでも、やさしい恋をする", 1],
+    ["そんなに言うなら抱いてやる", 4, "1〜4巻"],
+    ["太郎 DON’T ESCAPE!", 1],
+    ["2と車", 1],
+    ["ディアマイキラーチューン", 2],
+    ["どうしても触れたくない", 1],
+    ["灯台守とかもめの子", 3],
+    ["何それ愛かよ", 1],
+    ["25時、赤坂で", 6],
+    ["ぬるくなるまで待って", 1],
+    ["ネガ", 1],
+    ["ノっぴきならぬ", 3],
+    ["白刃と黒牡丹", 2],
+    ["ハッピークソライフ", 7],
+    ["バブらせて、もっと", 1],
+    ["ヒメにいはおぢさん", 1],
+    ["フェアプレイ・フェアラバー", 1],
+    ["フェアプレイ・フェアラバーズ", 1],
+    ["不可視の愛を知る", 1],
+    ["冬知らずの恋", 1],
+    ["僕らの食卓", 1],
+    ["僕らの食卓 おかわり", 2],
+    ["またね、神様", 2],
+    ["水辺の夜", 1, "1巻"],
+    ["みのりの手", 1],
+    ["メロンの味", 2],
+    ["明烏夢恋唄", 1],
+    ["羅城恋月夜", 2],
+    ["恋染龍雨衣", 1],
+    ["行方不明。", 1],
+    ["夜明けがいちばん暗い", 1],
+    ["四代目・大和辰之", 1],
+    ["雷神とリーマン", 5],
+    ["Life 線上の僕ら", 1],
+    ["雷雷来世", 1]
+  ]
+};
+// 本棚の合冊・別表記を照合する。未登録の2作は年間一覧だけで表示する。
+const shelfAliases = {
+  'In These Words': 'インズィーズワーズ',
+  'スモークブルーの雨のち晴れ': 'スモークブルーの雨のうち晴れ',
+  '太郎 DON’T ESCAPE!': '太郎DON`T ESCAPE！',
+  '鬼と天国 及': '鬼と天国',
+  '鬼と天国 再': '鬼と天国',
+  'フェアプレイ・フェアラバーズ': 'フェアプレイ・フェアラバー'
+};
+const recordOnly = {
+  'どうしても触れたくない': { author: 'ヨネダコウ', ay: 'よねだこう', pub: '大洋図書', yomi: 'どうしてもふれたくない' },
+  'それでも、やさしい恋をする': { author: 'ヨネダコウ', ay: 'よねだこう', pub: '大洋図書', yomi: 'それでもやさしいこいをする' }
+};
+const yearShelves = new Map();
+function buildYearShelves() {
+  const byTitle = new Map(books.filter(b => !b.isSeries).map(b => [norm(b.title), b]));
+  for (const [year, entries] of Object.entries(READING_LOG)) {
+    const items = entries.map(([title, count, volume]) => {
+      const source = byTitle.get(norm(title)) || byTitle.get(norm(shelfAliases[title]));
+      const info = source || recordOnly[title] || {};
+      return {
+        year, title, count, source, vol: volume || count + '冊', later: false,
+        author: info.author || '', ay: info.ay, pub: info.pub, img: info.img, gift: info.gift,
+        yomi: title === 'スモークブルーの雨のち晴れ' ? 'すもーくぶるーのあめのちはれ' : info.yomi,
+        memo: info.later ? '' : info.memo || ''
+      };
+    });
+    yearShelves.set(year, items);
+  }
+}
+const thisYear = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', timeZone: 'Asia/Tokyo' }).formatToParts(new Date()).find(p => p.type === 'year').value;
+function showYearSummary(year, items) {
+  const box = $('year-summary');
+  box.hidden = !items;
+  if (!items) return;
+  const count = items.reduce((sum, item) => sum + item.count, 0);
+  box.innerHTML = `<h2 class="round">${year}年に読んだBL漫画</h2><p><b>${items.length}</b>タイトル <b>${count}</b>冊</p>`;
+}
 let cat = 'all';
 // 並び順：作品名順（あかさたな）／出版社順（多い順）／作家さん順（作品の多い作家さんから。1作品の作家さんは最後にまとめる）
 let sortBy = 'title';
@@ -945,7 +1088,10 @@ function openJump(on) {
 const giftBooks = () => read.concat(later).filter(b => b.gift);
 // 「見る」の中身（件数つき）。ドラマCD・グッズは1つもなければ出さない
 function fillCatSel() {
-  const opts = [['all', 'すべて', read.length + later.length], ['read', '既読', read.length], ['later', 'これから読む', later.length], ['gift', 'プレゼント', giftBooks().length], ['cd', 'ドラマCD', goodsIn('cd').length], ['goods', 'グッズ', goodsIn('goods').length]]
+  const years = [...yearShelves].reverse().map(([year, items]) => [year, year === thisYear ? '今年読んだ' : year + '年に読んだ', items.length]);
+  const opts = [['all', 'すべて', read.length + later.length], ['read', '既読', read.length], ...years,
+    ['later', 'これから読む', later.length], ['gift', 'プレゼント', giftBooks().length],
+    ['cd', 'ドラマCD', goodsIn('cd').length], ['goods', 'グッズ', goodsIn('goods').length]]
     .filter(([c, , n]) => n || !isGoodsCat(c));
   $('cat-sel').innerHTML = opts.map(([c, l, n]) => `<option value="${c}">${l}${books.length || isGoodsCat(c) ? ' ' + n : ''}</option>`).join('');
   syncPicks();
@@ -967,17 +1113,19 @@ function renderLib() {
   $('lq').closest('.search').classList.toggle('has', !!$('lq').value);
   $('p-lib').classList.toggle('searching', !!lq);
   $('p-lib').classList.toggle('cat-goods', isGoodsCat(cat));
+  const annual = yearShelves.get(cat);
+  showYearSummary(cat, annual);
   if (isGoodsCat(cat)) { renderLibGoods(lq); return; }
-  const shelf = cat === 'all' ? read.concat(later) : cat === 'gift' ? giftBooks() : cat === 'read' ? read : later;
+  const shelf = annual || (cat === 'all' ? read.concat(later) : cat === 'gift' ? giftBooks() : cat === 'read' ? read : later);
   const list = shelf
-    .filter(b => !lq || titleKeys(b).concat(b.author).some(x => norm(x).includes(lq)))
+    .filter(b => !lq || titleKeys(b).concat(b.author, b.ay, b.source?.title, b.source?.series).some(x => norm(x).includes(lq)))
     .sort((a, b) => norm(a.yomi || a.title).localeCompare(norm(b.yomi || b.title), 'ja'));
   if (lq) {
     const related = relatedBooks(list, shelf);
     const relatedPart = related.length ? `<section class="group"><h3>関連作品 <small>${related.length}作品</small></h3><div class="grid">${related.map(b => bookHTML(b, showLaterTag())).join('')}</div></section>` : '';
     $('groups').innerHTML = list.length
       ? `<section class="group"><h3>見つかった作品 <small>${list.length}作品</small></h3><div class="grid">${list.map(b => bookHTML(b, showLaterTag())).join('')}</div></section>` + relatedPart
-      : `<div class="lib-none"><b>「${esc($('lq').value)}」</b>は${cat === 'all' ? '本棚に' : cat === 'gift' ? 'お嬢からのプレゼントに' : cat === 'read' ? '既読に' : 'これから読むに'}ありませんでした<br>${cat === 'all' ? '' : '<button type="button" data-cat-all>すべての中で探す</button><br>'}<button type="button" data-fukyou>けんしに布教する</button></div>`;
+      : `<div class="lib-none"><b>「${esc($('lq').value)}」</b>は${annual ? cat + '年に読んだ作品に' : cat === 'all' ? '本棚に' : cat === 'gift' ? 'お嬢からのプレゼントに' : cat === 'read' ? '既読に' : 'これから読むに'}ありませんでした<br>${cat === 'all' ? '' : '<button type="button" data-cat-all>すべての中で探す</button><br>'}<button type="button" data-fukyou>けんしに布教する</button></div>`;
     watchImgs($('groups'));
     syncPicks();
     return;
@@ -1127,7 +1275,7 @@ function renderWork(b) {
   current = b;
   $('w-cover').innerHTML = coverHTML(b, 600, false, true);
   $('w-cover').querySelectorAll('img[data-src]').forEach(loadImg);
-  $('w-label').textContent = b.later ? 'これから読む' : '既読';
+  $('w-label').textContent = b.year ? b.year + '年に読んだ' : b.later ? 'これから読む' : '既読';
   $('w-label').className = 'label' + (b.later ? ' later' : '');
   $('w-title').textContent = b.title;
   $('w-author').textContent = b.author + (b.isSeries ? '　全' + b.members.length + '冊' : volText(b) ? '　' + b.vol.replace(/^積読[\s　:：・,，]*/, '') : '');
@@ -1140,12 +1288,12 @@ function renderWork(b) {
   }).join('') : '';
   $('w-memo').textContent = b.memo;
   $('w-memo').style.display = b.memo ? '' : 'none';
-  $('w-gift-acts').style.display = RSV_READY && b.vol ? '' : 'none';
+  $('w-gift-acts').style.display = RSV_READY && b.vol && (!b.year || b.source) ? '' : 'none';
   renderWorkGoods(b);
   const box = document.querySelector('#p-work .work-info');
   resetTalk(box);
   talkRestore(box);
-  const same = b.author ? books.filter(x => x !== b && x.vol && !x.parent && x.author === b.author) : [];
+  const same = b.author ? books.filter(x => x !== (b.source?.parent || b.source || b) && x.vol && !x.parent && x.author === b.author) : [];
   $('w-same').innerHTML = same.length ? same.map(x => bookHTML(x, false)).join('') : '<p class="only">本棚にはこの1作品だけ</p>';
   watchImgs($('w-same'));
 }
@@ -1765,14 +1913,14 @@ function show(p) {
 }
 function route(keepScroll) {
   const h = decodeURIComponent(location.hash.slice(1));
-  const [p, arg] = h.split('/');
+  const [p, arg, year] = h.split('/');
   if (p === 'lib') {
-    const c = ['all', 'read', 'later', 'gift', 'goods', 'cd'].includes(arg) ? arg : 'all';
+    const c = ['all', 'read', 'later', 'gift', 'goods', 'cd'].includes(arg) || Object.hasOwn(READING_LOG, arg) ? arg : 'all';
     if (c !== cat || !$('groups').querySelector('.group')) { cat = c; renderLib(); }
     show('lib');
   } else if (p === 'work' && arg) {
     if (!books.length) return;
-    const hit = books.find(x => x.title === arg);
+    const hit = yearShelves.get(year)?.find(x => x.title === arg) || books.find(x => x.title === arg);
     if (!hit) { show('top'); return; }
     // シリーズの巻の題名で開かれたときは、シリーズのページを出す
     const b = hit.parent || hit;
@@ -1804,6 +1952,8 @@ document.addEventListener('click', e => {
     if (dot.closest('#w-series')) { const r = $('w-cover').getBoundingClientRect(); if (r.top < 60) $('w-cover').scrollIntoView({ block: 'center' }); }
     return;
   }
+  const record = e.target.closest('.book[data-year]');
+  if (record) { go('#work/' + encodeURIComponent(record.dataset.title) + '/' + record.dataset.year); return; }
   const book = e.target.closest('[data-i]');
   if (book) { const bk = books[+book.dataset.i]; go('#work/' + encodeURIComponent((bk.parent || bk).title)); return; }
   const g = e.target.closest('[data-go]');
@@ -1833,7 +1983,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.closest('[data-back]')) {
-    if (navCount > 0) history.back(); else go('#lib/all');
+    if (navCount > 0) history.back(); else go('#lib/' + (current?.year || 'all'));
   }
 });
 
