@@ -74,7 +74,21 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border-bottom: 1px solid var(--line);
 }
 .bar .home-link img { height: 34px; display: block; }
-body[data-page="top"] .bar .home-link { visibility: hidden; }
+body[data-page="top"] .bar .home-link { display: none; }
+.bar .copy-site {
+  display: none; position: relative; align-items: center; justify-content: center; gap: 5px;
+  -webkit-tap-highlight-color: transparent;
+  padding: 0 11px; min-height: 36px; white-space: nowrap;
+  color: var(--ink-soft); background: #fff; border: 1.5px solid var(--line);
+  border-radius: 999px; font-size: 12px; font-weight: 700;
+}
+body[data-page="top"] .bar .copy-site { display: inline-flex; }
+.bar .copy-site::after { content: ''; position: absolute; inset: -5px 0; }
+.bar .copy-site svg { width: 17px; height: 17px; color: #983bb8; }
+.bar .copy-site:active { background: #f6efff; }
+.bar .copy-site.done { color: #fff; background: var(--ink); border-color: var(--ink); }
+.bar .copy-site.done svg { color: #ffa9d4; }
+.bar .copy-site.done .chain, .bar .copy-site:not(.done) .check { display: none; }
 .bar nav { display: none; gap: 4px; }
 .bar nav button { padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--ink-soft); }
 .bar nav button.on { background: var(--ink); color: #fff; }
@@ -547,6 +561,13 @@ body.typing .lib-dock, body.kb .lib-dock { bottom: var(--kb, 0px); padding-botto
   </defs></svg>
 
 <header class="bar">
+  <button type="button" class="copy-site" id="copy-site" title="このサイトのリンクをコピー">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path class="chain" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      <path class="check" d="M4 12l5 5L20 6"/>
+    </svg>
+    <span aria-live="polite">リンクをコピー</span>
+  </button>
   <a class="home-link" href="#" data-go="top"><img src="logo.png" alt="けんしの腐世界生活"></a>
   <nav>
     <button data-go="top">トップ</button>
@@ -1599,6 +1620,46 @@ function postToScript(data, cb) {
     body: 'payload=' + encodeURIComponent(JSON.stringify(data)),
   }).then(() => cb && cb()).catch(() => cb && cb());
 }
+
+/* ホームの共有用。予約の識別子や開いている作品名を含めず、公開URLだけを渡す。 */
+const copySite = $('copy-site');
+let copySiteTimer;
+copySite.addEventListener('click', async () => {
+  if (copySite.getAttribute('aria-busy') === 'true') return;
+  const url = document.querySelector('meta[property="og:url"]').content;
+  const label = copySite.querySelector('span');
+  function reset() {
+    copySite.classList.remove('done');
+    label.textContent = 'リンクをコピー';
+  }
+  clearTimeout(copySiteTimer);
+  copySite.setAttribute('aria-busy', 'true');
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(url);
+    copied = true;
+  } catch {
+    // クリップボード機能を使えないアプリ内ブラウザ向け。
+    const field = document.createElement('textarea');
+    field.value = url;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(field);
+    field.select();
+    try { copied = document.execCommand('copy'); } catch {}
+    field.remove();
+    copySite.focus({ preventScroll: true });
+  }
+  copySite.removeAttribute('aria-busy');
+  if (!copied) {
+    reset();
+    window.prompt('自動でコピーできませんでした。下のリンクを選択してコピーしてください。', url);
+    return;
+  }
+  label.textContent = 'コピーしました';
+  copySite.classList.add('done');
+  copySiteTimer = setTimeout(reset, 1800);
+});
 
 /* ── プレゼント ── */
 document.querySelectorAll('.g-copy').forEach(b => b.addEventListener('click', async () => {
