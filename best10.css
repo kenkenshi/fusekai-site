@@ -1,0 +1,145 @@
+/* ホームの検索欄とメニューの間に置くマイベスト10の入口 */
+#p-top .lead { font-size:clamp(14px,4.25vw,16px); margin-top:0; }
+#p-top .finder { padding-top:clamp(12px,4vw,32px); }
+#p-top .hero-logo { max-width:300px; }
+#p-top .menu { margin-top:16px; }
+#p-top .menu .m { min-width:0; }
+#p-top .menu .m span { font-size:clamp(11px,3.15vw,12px); }
+
+.best10 [hidden] { display:none!important; }
+.best10 .crown { display:block; flex:none; width:1.13em; height:.95em; transform:rotate(-11deg); overflow:visible; }
+.best10 .k-name,.best10 .k-title { display:inline-flex; flex:none; align-items:center; line-height:1; color:var(--ink); }
+.best10 .k-name { gap:.23em; }
+.best10 .type-name { width:2.777em; height:.702em; display:block; }
+.best10 .type-main { width:4.45em; height:.98em; display:block; }
+.best10 .type-ten { width:1.57em; height:1.207em; display:block; color:#eb327f; margin-left:.045em; }
+.best10 .k-title { position:relative; }
+.best10 .k-title svg { overflow:visible; }
+.best10 .name-for-reader { position:absolute; width:1px; height:1px; overflow:hidden; white-space:nowrap; clip-path:inset(50%); }
+.best10 .glint { position:absolute; display:block; pointer-events:none; width:9px; height:13px; background:#ffba3e; clip-path:polygon(50% 0,66% 35%,100% 50%,66% 65%,50% 100%,34% 65%,0 50%,34% 35%); }
+.best10 .entry { display:flex; align-items:center; position:relative; width:100%; text-align:left; border:2px solid var(--ink); border-radius:16px; box-shadow:0 4px 0 var(--ink); background:linear-gradient(108deg,#fff 0%,#fff8fb 34%,#ffddee 85%); margin-top:20px; min-height:92px; padding:12px 0 12px clamp(10px,3.8vw,22px); transition:transform .12s,box-shadow .12s; }
+.best10 .entry:before { position:absolute; content:""; inset:0; border-radius:14px; background:radial-gradient(circle,#fff 1.4px,transparent 1.6px) repeat 0 0/10px 10px; mask-image:linear-gradient(90deg,transparent 38%,black 88%); pointer-events:none; }
+.best10 .entry:active,.best10 .shelf-link:active { transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+.best10 .portrait-window { position:absolute; inset:-22px -5px -1px 0; display:block; pointer-events:none; overflow:hidden; border-radius:0 0 20px 0; --cut:linear-gradient(#000 0 0) top/100% calc(100% - 15px) no-repeat,linear-gradient(#000 0 0) left/calc(100% - 19px) 100% no-repeat,radial-gradient(circle at calc(100% - 19px) calc(100% - 15px),#000 14.95px,transparent 15.25px); -webkit-mask:var(--cut); mask:var(--cut); }
+.best10 .entry .portrait { position:absolute; right:5px; bottom:0; transform:translateX(4.5%); width:min(26%,92px); display:block; pointer-events:none; height:auto; }
+.best10 .entry .g1 { right:min(26%,96px); top:12px; transform:rotate(12deg); }
+.best10 .entry .g2 { right:min(23%,82px); bottom:11px; width:7px; height:9px; background:var(--pink); }
+.best10 .entry-lines { display:grid; gap:8px; position:relative; z-index:1; }
+.best10 .entry-title { display:flex; align-items:center; white-space:nowrap; gap:.20em; font-size:clamp(15px,5.45vw,28px); line-height:1.2; }
+.best10 .entry-title .k-name { transform:translateY(.025em); }
+.best10 .entry-sub { display:flex; align-items:center; gap:7px; color:#784161; font-size:clamp(11px,3.08vw,13px); font-weight:700; white-space:nowrap; }
+.best10 .entry-sub svg { display:block; width:17px; height:17px; background:#da2e79; color:white; border-radius:50%; padding:3px; }
+
+/* 発表回と作品一覧 */
+.best10 .best { padding-bottom:40px; }
+.best10 .backlink { display:inline-flex; align-items:center; min-height:44px; gap:5px; font-size:13px; font-weight:700; color:#82369d; }
+.best10 .backlink svg { width:16px; height:16px; }
+.best10 .best-head { width:100%; max-width:540px; margin:0 auto 17px; position:relative; }
+.best10 .best-head h1,.best10 .keepsake{display:block; width:100%; line-height:1; }
+.best10 .keepsake { height:auto; aspect-ratio:1080/330; }
+.best10 .periods { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:auto; max-width:540px; }
+.best10 .periods button { border:2px solid var(--ink); border-radius:14px; background:white; box-shadow:0 3px 0 var(--ink); padding:8px 4px; font-weight:900; font-size:15px; position:relative; line-height:1.45; }
+.best10 .periods small { display:block; font-size:11.5px; color:var(--ink-soft); font-weight:700; margin-top:1px; }
+.best10 .periods button[aria-pressed="true"] { color:#fff; background:var(--ink); }
+.best10 .periods button[aria-pressed="true"] small { color:#ffd7ec; }
+.best10 .periods button[aria-pressed="true"]:after { content:""; position:absolute; left:calc(50% - 7px); bottom:-10px; border-top:9px solid var(--ink); border-left:7px solid transparent; border-right:7px solid transparent; }
+.best10 .info-line { margin:16px 0 10px; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+.best10 .info-line p { font-size:clamp(11px,3vw,13px); color:var(--ink-soft); font-weight:700; }
+.best10 .video { min-height:44px; display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:900; color:var(--ink); }
+.best10 .video svg { width:21px; height:16px; }
+.best10 .video:after { content:""; border:solid currentColor; border-width:0 1.8px 1.8px 0; transform:rotate(-45deg); width:5px; height:5px; }
+.best10 .gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:21px 12px; align-items:start; list-style:none; }
+.best10 .gallery .book { display:block; text-align:left; font-size:14px; }
+.best10 .frame { display:block; position:relative; aspect-ratio:3/4; background:#ebdeef; border-radius:9px; box-shadow:0 2px 0 #1a0a3014,0 7px 15px #501e8229; overflow:hidden; transition:transform .16s ease; }
+.best10 .frame img { display:block; width:100%; height:100%; object-fit:contain; min-width:0; min-height:0; }
+.best10 .no-photo { display:grid; place-items:center; flex:0 0 100%; height:100%; font-size:13px; color:var(--ink-soft); }
+
+/* 連作の表紙は横方向に一枚ずつ送る */
+.best10 .series-card { position:relative; isolation:isolate; min-width:0; }
+.best10 .reel { position:relative; isolation:isolate; touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:grab; overflow:hidden; }
+.best10 .reel.is-moving { cursor:grabbing; }
+.best10 .cover-track { display:flex; position:absolute; inset:0; pointer-events:none; transition:transform .26s cubic-bezier(.2,.75,.25,1); }
+.best10 .reel.is-moving .cover-track { transition:none; }
+.best10 .cover-track img { flex:0 0 100%; width:100%; height:100%; object-fit:contain; -webkit-user-drag:none; }
+.best10 .cover-count { position:absolute; right:7px; top:7px; display:flex; align-items:center; justify-content:center; min-width:34px; min-height:21px; padding:2px 7px; background:rgba(26,10,48,.78); border-radius:30px; color:white; font-size:11.5px; line-height:1.3; letter-spacing:.04em; font-weight:700; font-variant-numeric:tabular-nums; pointer-events:none; }
+.best10 .cover-dots { position:absolute; left:0; right:0; bottom:0; height:34px; display:flex; align-items:flex-end; justify-content:center; gap:5px; padding-bottom:9px; pointer-events:none; background:linear-gradient(transparent,#1a0a305c); }
+.best10 .cover-dots i { width:6px; height:6px; background:rgba(255,255,255,.55); border-radius:50%; box-shadow:0 0 0 .5px #25153444; transition:background-color .18s,transform .18s; }
+.best10 .cover-dots .current { background:white; transform:scale(1.28); }
+.best10 .cover-arrows { display:flex; justify-content:space-between; align-items:center; position:absolute; top:0; left:0; right:0; aspect-ratio:3/4; pointer-events:none; }
+.best10 .cover-move { width:40px; height:46px; display:grid; place-items:center; pointer-events:auto; transition:opacity .16s; }
+.best10 .cover-move:before { content:""; width:23px; height:23px; border-radius:50%; background:rgba(255,255,255,.91); box-shadow:0 1px 5px #18063340; grid-area:1/1; }
+.best10 .cover-move:after { content:""; grid-area:1/1; width:6px; height:6px; border:solid var(--ink); border-width:2px 2px 0 0; transform:translateX(-1px) rotate(45deg); }
+.best10 .cover-move:first-child:after { transform:translateX(1px) rotate(-135deg); }
+.best10 .cover-move:disabled { opacity:0; pointer-events:none; }
+.best10 .cover-move:focus-visible { outline-offset:-5px; border-radius:12px; }
+.best10 .series-card .by { color:#604d77; }
+.best10 .big-photo.reel { margin-inline:auto; }
+
+@media(hover:none) and (pointer:coarse) {
+  .best10 .cover-move { width:44px; opacity:0; pointer-events:none; }
+  .best10 .cover-move:focus-visible { opacity:1; pointer-events:auto; }
+}
+
+@media(hover:hover) and (pointer:fine) {
+  .best10 .series-card:not(:hover):not(:focus-within) .cover-move,.best10 .big-photo:not(:hover):not(:focus-within) .cover-move { opacity:0; }
+}
+.best10 .book .title { display:block; line-height:1.45; margin-top:8px; font-size:clamp(13px,3.62vw,15px); font-weight:900; overflow-wrap:anywhere; }
+.best10 .by { display:block; font-size:12px; margin-top:3px; line-height:1.5; color:var(--ink-soft); font-weight:500; }
+.best10 .gallery-ending { display:flex; justify-content:center; margin:24px 0 0; }
+.best10 .next-set { padding:11px 21px; border:1.5px solid var(--ink); border-radius:40px; font-size:14px; font-weight:900; box-shadow:0 3px 0 var(--ink); background:white; }
+
+/* 選んだ作品 */
+.best10 .inside { padding-bottom:30px; }
+.best10 .big-photo { display:block; max-width:246px; width:64%; margin:auto; }
+.best10 .detail-copy { margin:17px auto 0; max-width:540px; }
+.best10 .detail-copy h1 { font-size:23px; line-height:1.42; overflow-wrap:anywhere; font-weight:900; }
+.best10 .detail-copy .by { font-size:14px; }
+.best10 .voice { margin-top:16px; padding:14px 16px; font-size:15px; background:#fff; border:2px solid var(--ink); border-radius:18px; line-height:1.8; white-space:pre-wrap; }
+.best10 .voice:before { content:"けんしのひとこと"; display:block; font-size:12px; font-weight:900; color:#cf226e; margin-bottom:3px; }
+.best10 .shelf-link { display:flex; align-items:center; justify-content:center; text-align:center; min-height:50px; gap:8px; margin-top:16px; background:white; border-radius:15px; border:2px solid var(--ink); box-shadow:0 4px var(--ink); font-size:15px; font-weight:900; }
+.best10 .series-controls { display:grid; gap:7px; margin-top:12px; }
+.best10 .series-controls button { display:flex; align-items:center; gap:12px; padding:6px 10px; text-align:left; background:white; border:1.5px solid var(--line); border-radius:12px; font-size:14px; font-weight:700; }
+.best10 .series-controls img { width:30px; border-radius:4px; aspect-ratio:3/4; object-fit:contain; }
+.best10 .series-controls button[aria-pressed=true] { border-color:var(--ink); background:#ffebf6; }
+.best10 .series-controls button[aria-pressed=true]:after { content:'✓'; margin-left:auto; }
+.best10 .parts { font-size:13px; margin-top:13px; font-weight:700; line-height:1.7; }
+.best10 .partners { margin-top:24px; border-top:1px dashed #d9bce4; display:flex; justify-content:space-between; gap:8px; }
+.best10 .partners button { min-height:44px; font-size:13px; font-weight:700; color:#8136a1; }
+
+@media (hover:hover) {
+  .best10 .entry:hover { background:linear-gradient(102deg,#fff,#ffe4f1 55%,#ffc1e1); }
+  .best10 .book:hover .frame { transform:translateY(-3px); }
+  .best10 .video:hover,.best10 .partners button:hover,.best10 .backlink:hover { text-decoration:underline; }
+}
+
+@media (max-width:360px) {
+  .best10 .entry { min-height:82px; }
+  .best10 .entry .g1 { top:8px; }
+  #p-top .menu .m { padding:12px 10px; }
+  #p-top .menu .m b { font-size:14px; }
+  .best10 .entry-title { gap:3px; }
+  .best10 .entry-sub { gap:4px; }
+  .best10 .info-line .video { font-size:11.5px; }
+}
+
+@media (min-width:600px) {
+  .best10 .gallery { grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px 16px; }
+  .best10 .entry { min-height:98px; }
+  .best10 .entry .portrait { width:97px; }
+  .best10 .entry .g1 { right:112px; }
+  .best10 .entry .g2 { right:98px; }
+  .best10 .info-line { margin:20px 0 12px; }
+}
+
+@media (min-width:960px) {
+  .best10 .gallery { grid-template-columns:repeat(5,minmax(0,1fr)); gap:28px 20px; }
+  .best10 .best-head { margin:0 auto 20px; }
+  .best10 .best .backlink,.best10 .inside .backlink { margin-top:12px; }
+  .best10 .video { font-size:14px; }
+  .best10 .detail { display:grid; grid-template-columns:300px minmax(0,1fr); gap:36px; max-width:850px; margin:15px auto; align-items:start; }
+  .best10 .big-photo { width:100%; max-width:none; }
+  .best10 .detail-copy { margin:0; width:100%; }
+  .best10 .detail-copy h1 { font-size:30px; }
+}
+
+@media(prefers-reduced-motion:reduce){.best10 *{transition:none!important; }}

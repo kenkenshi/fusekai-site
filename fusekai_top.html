@@ -505,9 +505,46 @@ body.typing .lib-dock, body.kb .lib-dock { bottom: var(--kb, 0px); padding-botto
 .rsv-modal-yes:disabled { opacity: .6; }
 .rsv-modal-no { background: #fff; color: var(--ink); }
 .rsv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.best10 .portrait { filter: url(#k-cutout); }
 </style>
+<link rel="stylesheet" href="./best10.css">
 </head>
 <body data-page="top">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <!-- 本棚POPに合わせた源暎ぽっぷる Blackの見出し -->
+    <g id="k-kenshi">
+      <path transform="translate(2 3) scale(0.942)" d="M6.2 81.5Q0.6 68.6 0.1 46.5Q-0.5 24.4 4.2 4.1L21.5 6.7Q17.5 23.2 18 42.5Q18.5 61.7 23.3 78L6.2 81.5ZM24.7 24.2Q39.2 20.7 51.3 19.2Q50.1 12 48.2 2L66.2 0Q68.2 10.3 69.3 18.3Q78.1 18.4 86.6 19.7L85.3 36.5Q78 35.5 71.2 35.4Q72.2 49 70 58.5Q67.8 68.1 62.6 75Q57.3 81.9 47.7 89.2L33.7 76.4Q39.8 72.3 43.5 68.7Q47.2 65.1 49.7 60.4Q52.2 55.8 52.9 50Q53.7 44.3 53.2 36.2Q42.2 37.5 28.5 41Z"/>
+      <path transform="translate(92.616 2.5) scale(0.966)" d="M0 83.1Q4.4 68.3 14.2 43.8Q24 19.4 33.5 0L50.3 6.6Q39.6 28.4 33.5 43.2Q36.1 42.2 38.7 42.2Q42.9 42.2 46.7 45.7Q50.6 49.1 55.4 56.4Q60.2 63.7 61.7 65.3Q63.3 66.9 64.9 66.9Q68.8 66.9 72.2 60.4Q75.7 53.8 78.3 41.4L94.6 47.9Q90.4 67.1 83 76.3Q75.6 85.5 64.4 85.5Q58 85.5 53.4 82Q48.7 78.5 42.9 69.2Q40 64.7 38.4 63.2Q36.8 61.7 35 61.7Q25.7 61.7 18.3 88Z"/>
+      <path transform="translate(192.031 2.5) scale(0.951)" d="M0 55.2Q0 46.3 2.7 30.4Q5.4 14.6 9.3 0L28.4 2.8Q24.1 17.4 21.4 31.2Q18.7 45.1 18.7 52.6Q18.7 60.8 22.4 64.8Q26.1 68.8 33.8 68.8Q41.4 68.8 48.4 64.6Q55.5 60.3 64.4 50.2L77.7 64.2Q66.9 76.5 56.5 81.9Q46.2 87.3 33.8 87.3Q17.6 87.3 8.8 79Q0 70.6 0 55.2Z"/>
+      <path transform="translate(273.932 13) scale(0.869)" d="M0 45.3Q0 32 5.8 21.7Q11.6 11.3 22.2 5.7Q32.8 0 46.5 0Q66.7 0 79.2 11.9Q91.7 23.8 91.7 43Q91.7 54.1 87.2 64.4Q82.7 74.6 74.3 82.8L57.3 72.6Q65 65.8 69.2 57.8Q73.4 49.8 73.4 41.8Q73.4 30.5 65.5 23.2Q57.6 16 45.1 16L59.8 21Q56.4 38.6 51.5 50.9Q46.6 63.3 40.5 69.2Q34 75.7 24.3 75.7Q13 75.7 6.5 67.6Q0 59.5 0 45.3ZM16.9 43.7Q16.9 49.6 18.7 53.1Q20.4 56.6 23.4 56.6Q28.1 56.6 32.7 46.8Q37.2 36.9 42 16.1Q30.5 17.1 23.7 24.5Q16.9 31.9 16.9 43.7Z"/>
+    </g>
+    <g id="k-type-best">
+      <path transform="translate(2 8.5) scale(1.036)" d="M0 8.4Q37.8 0 57.6 0Q72 0 78.4 4.6Q84.8 9.2 84.8 19Q84.8 28.9 79.2 38Q73.7 47.1 60.4 59.5Q65.2 63.8 70.3 68.7L57.3 82Q40.7 65.2 18.8 51.2L30.7 37.5Q38.6 42.3 45.8 47.6Q65.5 31.3 65.5 22.3Q65.5 19.9 64 18.9Q62.5 18 56.9 18Q51.4 18 33.6 20.9Q15.9 23.9 4.8 27.1Z"/>
+      <path transform="translate(89.839 5.5) scale(1.027)" d="M0 44.5Q19.8 34.5 37.3 22.5Q54.7 10.4 64.6 0L78.7 13.4Q62.1 28.1 45.8 39.6L54.2 39.6Q54.9 49.4 54.9 59.1Q54.9 68.8 53.3 86.6L34.5 86Q35.9 68.3 35.9 60.2Q35.9 52.1 35.6 46.5Q23.4 54.4 10 61.5Z"/>
+      <path transform="translate(179.712 11) scale(1.066)" d="M0 45.5Q1.1 44.1 7.6 36.1Q14.2 28 20.3 20.8Q26.5 13.7 30.7 10.7Q35 7.8 39.5 7.8Q44 7.8 47.5 9.6Q51 11.4 56.1 16.1Q61.1 20.8 72.1 32.4Q83 43.9 95.4 58.4L82.8 73.1Q81.6 71.9 72.9 62Q64.1 52.1 55.6 43.1Q47.1 34.1 44.2 31.7Q41.4 29.3 39.6 29.3Q37.9 29.3 35.3 32.1Q32.6 35 26.4 43.6Q20.2 52.1 15 58.7ZM61.6 9.4L70.4 4.6L78.5 18L69.3 23.3ZM73.2 6.4L80.6 0L91.4 10L84 17.2Z"/>
+      <path transform="translate(289.462 7) scale(1.018)" d="M0 68.3Q13.9 59.6 26.3 49.9Q38.8 40.1 46.2 32.2Q53.6 24.2 53.6 20.5Q53.6 18.2 49.2 18.2Q44.8 18.2 32.3 20.3Q19.8 22.4 9.1 25L5.2 6.4Q19.5 3.6 32.6 1.8Q45.6 0 51.8 0Q61.9 0 67.9 4.9Q73.9 9.8 73.9 18.1Q73.9 30 59.5 45.4Q71.5 56.4 84.9 72.2L70.4 84.5Q60.4 72.4 45.6 58.5Q32.5 69.5 12.3 83.6Z"/>
+      <path transform="translate(385.859 3.5) scale(1.038)" d="M0 87Q4.5 41.4 1.6 1.2L20.9 0Q22.4 18.4 22.4 36.9L28.9 26.9Q40.3 32.5 48.4 37.4Q56.4 42.2 66.3 49.3L56.4 64.4Q37.5 51.7 22.3 43.9Q22 65 19.9 87.7Z"/>
+    </g>
+    <g id="k-digits">
+      <path transform="translate(2 4.5) scale(1.242)" d="M0 15.9Q17.7 0 29.8 0Q35.8 0 39.2 3.7Q42.6 7.3 42.6 13.8Q42.6 16.6 40.6 41.9Q38.7 67.3 38.3 84.6L18.8 84.1Q19.2 64.6 22.8 31.5Q23.4 24.9 23.4 24.2Q23.4 22.8 22.4 22.8Q21.3 22.8 18 25.2Q14.7 27.6 11.1 31Z"/>
+      <path transform="translate(62.866 2) scale(1.244)" d="M8 76.5Q0 66.1 0 49.7Q0 33.2 6.8 20.1C14.2 6 25.2 0.3 37.5 0.3Q45.6 0.3 52.2 5.6Q58.8 10.8 62.5 20.1Q66.3 29.4 66.3 41.5Q66.3 53.6 61.5 64.2Q56.6 74.7 48.2 80.8Q39.8 86.8 29.6 86.8Q16.1 86.8 8 76.5ZM23.3 27.4Q18.5 35.4 18.5 45.8Q18.5 56.2 21.9 61.8Q25.4 67.4 31.2 67.4Q38.4 67.4 43.3 59.5Q48.1 51.6 48.1 41.2Q48.1 30.8 44.7 25.1Q41.2 19.5 35.4 19.5Q28.2 19.5 23.3 27.4Z"/>
+    </g>
+    <filter id="k-cutout" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.05"/>
+      <feComponentTransfer result="edge"><feFuncA type="linear" slope="13" intercept="-.75"/></feComponentTransfer>
+      <feFlood flood-color="#1a0a30"/>
+      <feComposite in2="edge" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <symbol id="k-crown" viewBox="0 0 36 30">
+      <path d="M4 9l7.8 5.1L18 4l6.5 10.1L32 9l-3.3 15.5H7.4Z" fill="#ffce49" stroke="#1a0a30" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M7.4 21h21.3M8.4 27.3h19.4" fill="none" stroke="#1a0a30" stroke-width="2.2" stroke-linecap="round"/>
+      <g fill="#ffe282" stroke="#1a0a30" stroke-width="1.6"><circle cx="3.8" cy="8.5" r="2.1"/><circle cx="18" cy="3.6" r="2.4"/><circle cx="32" cy="8.5" r="2.1"/></g>
+      <path d="M18 19c-8-4.6-2.1-8.7 0-5.2 2.1-3.5 8 .6 0 5.2" fill="#e63983"/>
+    </symbol>
+    <symbol id="k-chev" viewBox="0 0 16 16"><path d="M5 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="k-arrow" viewBox="0 0 20 20"><path d="M8 4l-6 6 6 6m-6-6h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs></svg>
 
 <header class="bar">
   <a class="home-link" href="#" data-go="top"><img src="logo.png" alt="けんしの腐世界生活"></a>
@@ -538,6 +575,15 @@ body.typing .lib-dock, body.kb .lib-dock { bottom: var(--kb, 0px); padding-botto
         </div>
       </div>
       <button type="button" class="rsv-home rsv-off" id="rsv-home" data-go="gift"></button>
+      <div class="best10 best10-entry">
+        <button type="button" class="entry" data-go="best/latest" aria-label="けんしのマイベスト10">
+          <span class="entry-lines">
+            <span class="entry-title"><span class="name-for-reader">けんしのマイベスト10</span><span class="k-name"><svg class="crown" aria-hidden="true"><use href="#k-crown"/></svg><svg fill="currentColor" class="type-name" aria-hidden="true" viewBox="0 0 356 90"><use href="#k-kenshi"/></svg></span><span class="k-title"><svg fill="currentColor" class="type-main" aria-hidden="true" viewBox="0 0 457 98"><use href="#k-type-best"/></svg><svg fill="currentColor" class="type-ten" aria-hidden="true" viewBox="0 0 147 113"><use href="#k-digits"/></svg></span></span>
+            <span class="entry-sub">2026年5〜12月・前回の10選<svg aria-hidden="true"><use href="#k-chev"/></svg></span>
+          </span>
+          <i class="glint g1"></i><i class="glint g2"></i><span class="portrait-window"><img alt="" class="portrait" src="./best10-kenshi.png" width="321" height="340"></span>
+        </button>
+      </div>
       <div class="menu">
         <button class="m read" data-go="lib" data-cat="read"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 7.5 4 12 6c4.5-2 7.5-2 10-.5V19c-2.5-1.5-5.5-1.5-10 .5-4.5-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></i><b>既読</b><span><em id="n-read">-</em>作品</span></button>
         <button class="m later" data-go="lib" data-cat="later"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></i><b>これから読む</b><span><em id="n-later">-</em>作品</span></button>
@@ -554,6 +600,87 @@ body.typing .lib-dock, body.kb .lib-dock { bottom: var(--kb, 0px); padding-botto
       </div>
       <p>けんしの腐世界生活</p>
     </footer>
+  </div>
+</main>
+
+<!-- けんしのマイベスト10。写真とひとことは本棚と共通。 -->
+<main class="page best10" id="p-best">
+  <div class="wrap best">
+    <button type="button" class="backlink" data-go="top"><svg aria-hidden="true"><use href="#k-arrow"/></svg>トップへ</button>
+    <div class="best-head">
+      <h1><span class="name-for-reader">けんしのマイベスト10</span>
+        <svg class="keepsake" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 330" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="blossom10-paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5e9ff"/><stop offset="0.5" stop-color="#fff4f7"/><stop offset="1" stop-color="#ffe1ee"/></linearGradient>
+            <linearGradient id="blossom10-border" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b87924"/><stop offset="0.5" stop-color="#e3a54d"/><stop offset="1" stop-color="#bc7428"/></linearGradient>
+            <linearGradient id="blossom10-title" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#462044"/><stop offset="1" stop-color="#251039"/></linearGradient>
+            <linearGradient id="blossom10-digits" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff619f"/><stop offset="1" stop-color="#dd1867"/></linearGradient>
+            <linearGradient id="blossom10-gilt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe891"/><stop offset="1" stop-color="#efa22e"/></linearGradient>
+            <pattern id="blossom10-check" width="102" height="136" patternUnits="userSpaceOnUse" x="1" y="-17"><path d="M51 0L102 68 51 136 0 68Z" fill="#d278bc" opacity="0.078"/></pattern>
+            <path id="blossom10-star" d="M0 -1.38C.15 -.37 .29 -.19 1.02 0 .29 .17 .15 .42 0 1.38 -.15 .42 -.29 .17 -1.02 0 -.29 -.19 -.16 -.37 0 -1.38Z"/>
+            <g id="blossom10-crown" fill="url(#blossom10-gilt)" stroke="#9a542a" stroke-width="2.2" stroke-linejoin="round">
+              <path d="M-26 -9L-12 0 0 -20 12 0 26 -9 20 14Q0 9 -20 14Z"/>
+              <path d="M-19 19Q0 15 19 19L18 24Q0 20 -18 24Z"/>
+              <circle cx="-26" cy="-10" r="3.7"/><circle cy="-21" r="4.2"/><circle cx="26" cy="-10" r="3.7"/>
+              <path d="M0 7C-17 -2 -5 -9 0 -3 5 -9 17 -2 0 7Z" fill="#a92752" stroke="none"/>
+            </g>
+            <clipPath id="blossom10-corner"><path d="M744 0H1080V218H1052V268Q1052 299 1021 299H744Z"/></clipPath>
+          </defs>
+          <rect x="2.5" y="23" width="1075" height="303" rx="47" fill="url(#blossom10-paper)" stroke="#e4bdd3" stroke-width="3"/>
+          <rect x="4" y="24.5" width="1072" height="300" rx="46" fill="url(#blossom10-check)"/>
+          <path d="M232 62H57 A30 30 0 0 1 27 92 V270 A30 30 0 0 1 57 300 H1022 Q1052 300 1052 270 V92 A30 30 0 0 1 1022 62 H596" fill="none" stroke="url(#blossom10-border)" stroke-width="4" stroke-linejoin="round"/>
+          <use href="#blossom10-star" transform="translate(230 62) scale(13)" fill="#e79f31"/><use href="#blossom10-star" transform="translate(596 62) scale(13)" fill="#e79f31"/><use href="#blossom10-star" transform="translate(36 69) scale(9)" fill="#e79f31"/><use href="#blossom10-star" transform="translate(36 294) scale(9)" fill="#e79f31"/><use href="#blossom10-star" transform="translate(1047 67) scale(9)" fill="#e79f31"/>
+          <g transform="translate(412 62)">
+            <use href="#blossom10-crown" transform="translate(-121 0) rotate(-10) scale(.91)"/>
+            <use href="#k-kenshi" transform="translate(-79 -20) scale(.444)" fill="#411934"/>
+            <use href="#blossom10-crown" transform="translate(121 0) rotate(10) scale(.91)"/>
+          </g>
+          <use href="#blossom10-star" transform="translate(59 162) scale(12)" fill="#e79f31"/><use href="#blossom10-star" transform="translate(75 120) scale(5)" fill="#e79f31"/><use href="#blossom10-star" transform="translate(59 210) scale(5)" fill="#e79f31"/>
+          <use href="#blossom10-star" transform="translate(740 269) scale(11)" fill="#e79f31"/><use href="#blossom10-star" transform="translate(170 263) scale(9)" fill="#e79f31"/>
+          <g transform="translate(0 5)" stroke="#dd95b0" stroke-width="1.35" stroke-linejoin="round">
+            <use href="#k-type-best" transform="translate(82 126) scale(1.115)" fill="#dd95b0"/>
+            <use href="#k-digits" transform="translate(603 110) scale(1.14 1.22)" fill="#dd95b0"/>
+          </g>
+          <g transform="translate(0 0)" stroke="none" stroke-width="1.35" stroke-linejoin="round">
+            <use href="#k-type-best" transform="translate(82 126) scale(1.115)" fill="url(#blossom10-title)"/>
+            <use href="#k-digits" transform="translate(603 110) scale(1.14 1.22)" fill="url(#blossom10-digits)"/>
+          </g>
+          <g clip-path="url(#blossom10-corner)"><image href="./best10-kenshi.png" x="781" y="3" width="284" height="300.6" preserveAspectRatio="xMidYMid meet"/></g>
+          <path d="M966 300H1021Q1052 300 1052 270V223" stroke="url(#blossom10-border)" stroke-width="4" fill="none"/>
+          <g transform="translate(808 118) rotate(6) scale(.82)" fill="#d08a27">
+            <path d="M-13 -12L-43 -25Q-53 -32 -46 -40 -39 -46 -33 -39Z"/>
+            <path d="M-18 2L-47 5Q-55 4 -54 -3 -54 -10 -46 -9Z"/>
+          </g>
+        </svg>
+      </h1>
+    </div>
+    <div class="periods" role="group" aria-label="発表回を選ぶ">
+      <button type="button" aria-pressed="true" data-period="latest">今回の10選<small>2026年5〜12月</small></button>
+      <button type="button" aria-pressed="false" data-period="previous">前回の10選<small>2026年5月公開</small></button>
+    </div>
+    <div class="info-line">
+      <p>動画で発表した順に掲載</p>
+      <a class="video" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 17" aria-hidden="true"><rect width="24" height="17" rx="5" fill="#e50012"/><path d="M10 4.6L16.5 8.5 10 12.4z" fill="#fff"/></svg>発表動画を見る</a>
+    </div>
+    <p class="loading" role="status">本棚を読み込み中…</p>
+    <ul class="gallery" aria-live="polite" aria-label="10作品の表紙"></ul>
+    <div class="gallery-ending"><button type="button" class="next-set"></button></div>
+  </div>
+</main>
+<main class="page best10" id="p-best-work">
+  <div class="wrap inside">
+    <button class="backlink" type="button" data-best-back><svg aria-hidden="true"><use href="#k-arrow"/></svg><span>マイベスト10にもどる</span></button>
+    <div class="detail" aria-live="polite">
+      <div class="big-photo frame"></div>
+      <div class="detail-copy">
+        <h1></h1><p class="by"></p>
+        <p class="parts" hidden></p>
+        <div class="series-controls" role="group" aria-label="シリーズの表紙を選ぶ" hidden></div>
+        <p class="voice" hidden></p>
+        <a class="shelf-link">本棚でこの作品を見る ›</a>
+        <div class="partners"><button type="button" data-step="-1">‹ 前の作品</button><button type="button" data-step="1">次の作品 ›</button></div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -789,6 +916,7 @@ async function loadBooks() {
     route(true);
   } catch (e) {
     $('groups').innerHTML = '<p class="loading">読み込みに失敗しました。時間をおいて開き直してください</p>';
+    if (typeof bestTen !== 'undefined') bestTen.loadFailed();
   }
 }
 
@@ -1936,12 +2064,14 @@ function show(p) {
   document.querySelectorAll('.page').forEach(el => el.classList.toggle('on', el.id === 'p-' + p));
   document.body.dataset.page = p;
   if (p === 'work') fitWorkTitle();
-  document.querySelectorAll('.bar nav [data-go], .tabbar [data-go]').forEach(el => el.classList.toggle('on', el.dataset.go === p || (p === 'work' && el.dataset.go === 'lib')));
+  document.querySelectorAll('.bar nav [data-go], .tabbar [data-go]').forEach(el => el.classList.toggle('on', el.dataset.go === p || (['work', 'best', 'best-work'].includes(p) && el.dataset.go === 'lib')));
 }
 function route(keepScroll) {
   const h = decodeURIComponent(location.hash.slice(1));
   const [p, arg, year] = h.split('/');
-  if (p === 'lib') {
+  if (p === 'best' && typeof bestTen !== 'undefined') {
+    show(bestTen.open(arg, year));
+  } else if (p === 'lib') {
     const c = ['all', 'read', 'later', 'gift', 'goods', 'cd'].includes(arg) || Object.hasOwn(READING_LOG, arg) ? arg : 'all';
     if (c !== cat || !$('groups').querySelector('.group')) { cat = c; renderLib(); }
     show('lib');
@@ -2016,6 +2146,9 @@ document.addEventListener('click', e => {
   }
 });
 
+</script>
+<script src="./best10.js"></script>
+<script>
 $('q').value = searchMemo.get('q');
 $('lq').value = searchMemo.get('lq');
 route(false);
